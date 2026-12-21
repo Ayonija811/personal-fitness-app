@@ -67,6 +67,7 @@ private sealed interface Route {
     data object Profile : Route
     data object Settings : Route
     data object Setup : Route
+    data object EditProfile : Route
     data object LogActivity : Route
     data object Attendance : Route
     data class AddFood(val meal: MealType?) : Route
@@ -154,7 +155,15 @@ private fun AppNavHost() {
         is Route.PhotoMeal -> PhotoMealScreen(route.fromCamera, onBack = ::back, onSave = ::back)
         is Route.RecipeDetail -> RecipeDetailScreen(sampleRecipes[route.index], onBack = ::back)
         Route.Hydration -> HydrationScreen(onBack = ::back)
-        Route.Profile -> ProfileScreen(onBack = ::back, onOpenSettings = { push(Route.Settings) }, onLogout = { tab = 0; reset(Route.Login) })
+        Route.Profile -> ProfileScreen(
+            onBack = ::back,
+            onOpenSettings = { push(Route.Settings) },
+            onLogout = { tab = 0; reset(Route.Login) },
+            onEditProfile = { push(Route.EditProfile) },
+            onOpenNutritionGoals = { push(Route.NutritionGoalsRoute) },
+            onOpenWorkoutPlan = { tab = 1; reset(Route.Main) },
+        )
+        Route.EditProfile -> SetupScreen(onFinish = ::back, editing = true, onCancel = ::back)
         Route.Settings -> SettingsScreen(onBack = ::back)
     }
 }

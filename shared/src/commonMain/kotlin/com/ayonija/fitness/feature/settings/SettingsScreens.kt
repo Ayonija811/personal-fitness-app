@@ -62,7 +62,14 @@ fun SettingsScreen(onBack: () -> Unit) {
 }
 
 @Composable
-fun ProfileScreen(onBack: () -> Unit, onOpenSettings: () -> Unit, onLogout: () -> Unit) {
+fun ProfileScreen(
+    onBack: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onLogout: () -> Unit,
+    onEditProfile: () -> Unit,
+    onOpenNutritionGoals: () -> Unit,
+    onOpenWorkoutPlan: () -> Unit,
+) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Profile", onBack = onBack, trailing = "⚙️", onTrailing = onOpenSettings)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -74,9 +81,9 @@ fun ProfileScreen(onBack: () -> Unit, onOpenSettings: () -> Unit, onLogout: () -
             Text("ayonija@example.com", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         FitCard {
-            NavRow("🎯", "My Goals")
-            NavRow("🥦", "Nutrition Goals")
-            NavRow("🏋️", "Workout Plan")
+            NavRow("✏️", "Edit Profile & Goals", onEditProfile)
+            NavRow("🥦", "Nutrition Goals", onOpenNutritionGoals)
+            NavRow("🏋️", "Workout Plan", onOpenWorkoutPlan)
             NavRow("⚙️", "App Preferences", onOpenSettings)
         }
         OutlineButton("Logout", onLogout)

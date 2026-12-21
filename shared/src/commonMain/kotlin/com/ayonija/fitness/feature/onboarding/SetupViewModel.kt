@@ -8,6 +8,7 @@ import com.ayonija.fitness.feature.profile.domain.Equipment
 import com.ayonija.fitness.feature.profile.domain.Experience
 import com.ayonija.fitness.feature.profile.domain.Gender
 import com.ayonija.fitness.feature.profile.domain.Goal
+import com.ayonija.fitness.feature.profile.domain.ObserveProfileUseCase
 import com.ayonija.fitness.feature.profile.domain.ProfileValidator
 import com.ayonija.fitness.feature.profile.domain.SaveProfileResult
 import com.ayonija.fitness.feature.profile.domain.SaveProfileUseCase
@@ -15,6 +16,7 @@ import com.ayonija.fitness.feature.profile.domain.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,6 +36,7 @@ data class SetupUiState(
     val workoutDays: Set<Int> = setOf(0, 2, 4),
     val errors: List<String> = emptyList(),
     val saved: Boolean = false,
+    val editing: Boolean = false,
 ) {
     val isLastStep: Boolean get() = step == LAST_STEP
 
@@ -61,9 +64,20 @@ sealed interface SetupEvent {
     data object Back : SetupEvent
 }
 
-class SetupViewModel(private val saveProfile: SaveProfileUseCase) : ViewModel() {
+class SetupViewModel(
+    private val saveProfile: SaveProfileUseCase,
+    private val observeProfile: ObserveProfileUseCase,
+) : ViewModel() {
     private val _state = MutableStateFlow(SetupUiState())
     val state: StateFlow<SetupUiState> = _state.asStateFlow()
+
+    /** Edit mode: starts from a clean state, then fills in the saved profile. */
+    fun beginEdit() {
+        _state.value = SetupUiState(editing = true)
+        viewModelScope.launch {
+            observeProfile().first()?.let { profile -> _state.update { profile.toSetupState().copy(editing = true) } }
+        }
+    }
 
     fun onEvent(event: SetupEvent) {
         when (event) {
@@ -98,21 +112,7 @@ class SetupViewModel(private val saveProfile: SaveProfileUseCase) : ViewModel() 
     }
 
     private fun finish(s: SetupUiState) {
-        val gender = s.gender
-        val profile = if (gender == null) null else UserProfile(
-            age = s.ageText.toIntOrNull() ?: 0,
-            gender = gender,
-            heightCm = s.heightText.toIntOrNull() ?: 0,
-            weightKg = s.weightText.toDoubleOrNull() ?: 0.0,
-            targetWeightKg = s.targetWeightText.toDoubleOrNull() ?: 0.0,
-            goal = s.goal,
-            activityLevel = s.activity,
-            experience = s.experience,
-            diet = s.diet,
-            allergies = s.allergies.trim(),
-            equipment = s.equipment,
-            workoutDays = s.workoutDays,
-        )
+        val profile = s.toProfile()
         if (profile == null) {
             _state.update { it.copy(errors = listOf("Please choose your gender")) }
             return
@@ -135,3 +135,39 @@ class SetupViewModel(private val saveProfile: SaveProfileUseCase) : ViewModel() 
 
     private fun <T> Set<T>.toggle(item: T): Set<T> = if (item in this) this - item else this + item
 }
+
+/** Null while gender is not chosen. Number fields that are not valid numbers become 0 and are rejected by the validator. */
+internal fun SetupUiState.toProfile(): UserProfile? {
+    val gender = gender ?: return null
+    return UserProfile(
+        age = ageText.toIntOrNull() ?: 0,
+        gender = gender,
+        heightCm = heightText.toIntOrNull() ?: 0,
+        weightKg = weightText.toDoubleOrNull() ?: 0.0,
+        targetWeightKg = targetWeightText.toDoubleOrNull() ?: 0.0,
+        goal = goal,
+        activityLevel = activity,
+        experience = experience,
+        diet = diet,
+        allergies = allergies.trim(),
+        equipment = equipment,
+        workoutDays = workoutDays,
+    )
+}
+
+internal fun UserProfile.toSetupState(): SetupUiState = SetupUiState(
+    goal = goal,
+    experience = experience,
+    gender = gender,
+    ageText = age.toString(),
+    heightText = heightCm.toString(),
+    weightText = weightKg.asText(),
+    targetWeightText = targetWeightKg.asText(),
+    activity = activityLevel,
+    diet = diet,
+    allergies = allergies,
+    equipment = equipment,
+    workoutDays = workoutDays,
+)
+
+private fun Double.asText(): String = if (this % 1.0 == 0.0) toInt().toString() else toString()
