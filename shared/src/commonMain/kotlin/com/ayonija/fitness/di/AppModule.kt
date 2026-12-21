@@ -9,6 +9,12 @@ import com.ayonija.fitness.feature.hydration.data.SqlDelightWaterRepository
 import com.ayonija.fitness.feature.hydration.domain.AddWaterUseCase
 import com.ayonija.fitness.feature.hydration.domain.ObserveTodayWaterUseCase
 import com.ayonija.fitness.feature.hydration.domain.WaterRepository
+import com.ayonija.fitness.feature.onboarding.AppStartViewModel
+import com.ayonija.fitness.feature.onboarding.SetupViewModel
+import com.ayonija.fitness.feature.profile.data.SqlDelightProfileRepository
+import com.ayonija.fitness.feature.profile.domain.ObserveProfileUseCase
+import com.ayonija.fitness.feature.profile.domain.ProfileRepository
+import com.ayonija.fitness.feature.profile.domain.SaveProfileUseCase
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -17,6 +23,11 @@ val appModule = module {
     single<SqlDriver> { createSqlDriver() }
     single { FitMateDatabase(get()) }
     single<WaterRepository> { SqlDelightWaterRepository(get()) }
+    single<ProfileRepository> { SqlDelightProfileRepository(get()) }
+    factory { SaveProfileUseCase(get()) }
+    factory { ObserveProfileUseCase(get()) }
+    viewModel { SetupViewModel(get()) }
+    viewModel { AppStartViewModel(get()) }
     factory { AddWaterUseCase(get()) }
     factory { ObserveTodayWaterUseCase(get()) }
     viewModel { HydrationViewModel(get(), get()) }
