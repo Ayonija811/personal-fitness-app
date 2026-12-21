@@ -1,91 +1,99 @@
 package com.ayonija.fitness
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
-import com.ayonija.fitness.core.designsystem.FitMateColors
 import com.ayonija.fitness.core.designsystem.FitMateTheme
-import com.ayonija.fitness.core.designsystem.Spacing
+import com.ayonija.fitness.core.designsystem.components.BottomNavItem
+import com.ayonija.fitness.core.designsystem.components.FitBottomBar
+import com.ayonija.fitness.feature.home.HomeScreen
+import com.ayonija.fitness.feature.hydration.HydrationScreen
+import com.ayonija.fitness.feature.nutrition.NutritionScreen
+import com.ayonija.fitness.feature.onboarding.AuthScreen
+import com.ayonija.fitness.feature.onboarding.OnboardingScreen
+import com.ayonija.fitness.feature.onboarding.SplashScreen
+import com.ayonija.fitness.feature.progress.ProgressScreen
+import com.ayonija.fitness.feature.recipes.RecipesScreen
+import com.ayonija.fitness.feature.settings.ProfileScreen
+import com.ayonija.fitness.feature.settings.SettingsScreen
+import com.ayonija.fitness.feature.workout.ExerciseDetailScreen
+import com.ayonija.fitness.feature.workout.WorkoutScreen
+
+private sealed interface Route {
+    data object Splash : Route
+    data object Onboarding : Route
+    data object Login : Route
+    data object SignUp : Route
+    data object Main : Route
+    data object ExerciseDetail : Route
+    data object Hydration : Route
+    data object Profile : Route
+    data object Settings : Route
+}
+
+private val tabs = listOf(
+    BottomNavItem("Home", "🏠"),
+    BottomNavItem("Workout", "🏋️"),
+    BottomNavItem("Nutrition", "🍎"),
+    BottomNavItem("Recipes", "🍲"),
+    BottomNavItem("Progress", "📊"),
+)
 
 @Composable
 @Preview
 fun App() {
     FitMateTheme {
-        DesignTokensPreview()
-    }
-}
-
-/** Temporary screen to eyeball colors and type. Replaced by real screens later. */
-@Composable
-private fun DesignTokensPreview() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .safeContentPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(Spacing.lg),
-        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-    ) {
-        Text("FitMate", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-        Text("Be Healthier. Happier.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-
-        Text("Colors", style = MaterialTheme.typography.titleLarge)
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Swatch(FitMateColors.Purple700)
-            Swatch(FitMateColors.Purple500)
-            Swatch(FitMateColors.Purple300)
-            Swatch(FitMateColors.Purple100)
-            Swatch(FitMateColors.Purple50)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Swatch(FitMateColors.Success)
-            Swatch(FitMateColors.Warning)
-            Swatch(FitMateColors.Water)
-            Swatch(FitMateColors.Calories)
-            Swatch(FitMateColors.Error)
-        }
-
-        Text("Typography", style = MaterialTheme.typography.titleLarge)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.medium)
-                .padding(Spacing.lg),
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Text("Headline Medium", style = MaterialTheme.typography.headlineMedium)
-            Text("Title Medium", style = MaterialTheme.typography.titleMedium)
-            Text("Body Large text for reading", style = MaterialTheme.typography.bodyLarge)
-            Text("Body Medium secondary text", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("Label Small", style = MaterialTheme.typography.labelSmall)
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeContentPadding()) {
+            AppNavHost()
         }
     }
 }
 
+/** Minimal stack-based navigation for the UI-first phase. Real navigation lib comes later. */
 @Composable
-private fun Swatch(color: Color) {
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .background(color, RoundedCornerShape(12.dp))
-            .background(Color.Transparent),
-    )
+private fun AppNavHost() {
+    var stack by remember { mutableStateOf<List<Route>>(listOf(Route.Splash)) }
+    var tab by remember { mutableIntStateOf(0) }
+    fun push(route: Route) { stack = stack + route }
+    fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
+    fun reset(route: Route) { stack = listOf(route) }
+
+    when (stack.last()) {
+        Route.Splash -> SplashScreen { reset(Route.Onboarding) }
+        Route.Onboarding -> OnboardingScreen { reset(Route.Login) }
+        Route.Login -> AuthScreen(isSignUp = false, onSubmit = { reset(Route.Main) }, onSwitch = { reset(Route.SignUp) }, onBack = { reset(Route.Onboarding) })
+        Route.SignUp -> AuthScreen(isSignUp = true, onSubmit = { reset(Route.Main) }, onSwitch = { reset(Route.Login) }, onBack = { reset(Route.Onboarding) })
+        Route.Main -> Column(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f)) {
+                when (tab) {
+                    0 -> HomeScreen(
+                        onStartWorkout = { push(Route.ExerciseDetail) },
+                        onOpenHydration = { push(Route.Hydration) },
+                        onOpenProfile = { push(Route.Profile) },
+                        onOpenRecipes = { tab = 3 },
+                    )
+                    1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) })
+                    2 -> NutritionScreen()
+                    3 -> RecipesScreen()
+                    else -> ProgressScreen()
+                }
+            }
+            FitBottomBar(tabs, tab, { tab = it })
+        }
+        Route.ExerciseDetail -> ExerciseDetailScreen(onBack = ::back)
+        Route.Hydration -> HydrationScreen(onBack = ::back)
+        Route.Profile -> ProfileScreen(onBack = ::back, onOpenSettings = { push(Route.Settings) }, onLogout = { tab = 0; reset(Route.Login) })
+        Route.Settings -> SettingsScreen(onBack = ::back)
+    }
 }

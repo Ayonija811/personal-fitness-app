@@ -1,0 +1,139 @@
+package com.ayonija.fitness.feature.onboarding
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ayonija.fitness.core.designsystem.Spacing
+import com.ayonija.fitness.core.designsystem.components.FitTextField
+import com.ayonija.fitness.core.designsystem.components.OutlineButton
+import com.ayonija.fitness.core.designsystem.components.PrimaryButton
+import com.ayonija.fitness.core.designsystem.components.ScreenHeader
+import kotlinx.coroutines.delay
+
+@Composable
+fun SplashScreen(onDone: () -> Unit) {
+    LaunchedEffect(Unit) {
+        delay(1500)
+        onDone()
+    }
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text("🏋️", fontSize = 80.sp)
+        Spacer(Modifier.height(Spacing.lg))
+        Text("FitMate", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+        Text("Be Healthier. Happier.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private data class OnboardingPage(val emoji: String, val title: String, val subtitle: String)
+
+private val pages = listOf(
+    OnboardingPage("🧘‍♀️", "Track Your Workouts", "Follow personalized workout plans"),
+    OnboardingPage("🥗", "Eat Healthy", "Log your meals and meet your nutrition goals"),
+    OnboardingPage("💧", "Stay Hydrated", "Track your water intake every day"),
+)
+
+@Composable
+fun OnboardingScreen(onFinish: () -> Unit) {
+    var page by remember { mutableIntStateOf(0) }
+    val current = pages[page]
+    Column(Modifier.fillMaxSize().padding(Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Text("Skip", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onFinish).padding(Spacing.sm))
+        }
+        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(current.emoji, fontSize = 120.sp)
+            Spacer(Modifier.height(Spacing.xl))
+            Text(current.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(Spacing.sm))
+            Text(current.subtitle, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+            pages.indices.forEach { i ->
+                Box(
+                    Modifier.size(if (i == page) 24.dp else 8.dp, 8.dp).clip(CircleShape)
+                        .background(if (i == page) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer),
+                )
+            }
+        }
+        Spacer(Modifier.height(Spacing.xl))
+        PrimaryButton(
+            text = if (page == pages.lastIndex) "Get Started" else "Next",
+            onClick = { if (page == pages.lastIndex) onFinish() else page++ },
+        )
+    }
+}
+
+/** Login / Create Account. UI only for now: there is no real auth in the local-first V1. */
+@Composable
+fun AuthScreen(isSignUp: Boolean, onSubmit: () -> Unit, onSwitch: () -> Unit, onBack: () -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.xl)) {
+        ScreenHeader(title = "", onBack = onBack)
+        Spacer(Modifier.height(Spacing.lg))
+        Text(if (isSignUp) "Create Account" else "Welcome Back 👋", style = MaterialTheme.typography.headlineLarge)
+        Text(
+            if (isSignUp) "Start your fitness journey" else "Sign in to continue",
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Spacing.xl))
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            if (isSignUp) FitTextField(name, { name = it }, "Full Name", "👤")
+            FitTextField(email, { email = it }, "Email Address", "✉️")
+            FitTextField(password, { password = it }, "Password", "🔒", isPassword = true)
+        }
+        Spacer(Modifier.height(Spacing.xl))
+        PrimaryButton(if (isSignUp) "Sign Up" else "Sign In", onSubmit)
+        Spacer(Modifier.height(Spacing.lg))
+        Text("or", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Spacing.lg))
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            OutlineButton("Continue with Google", onSubmit)
+            OutlineButton("Continue with Apple", onSubmit)
+        }
+        Spacer(Modifier.height(Spacing.xl))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            Text(
+                if (isSignUp) "Already have an account? " else "Don't have an account? ",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                if (isSignUp) "Sign In" else "Sign Up",
+                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clickable(onClick = onSwitch),
+            )
+        }
+        Spacer(Modifier.height(Spacing.xl))
+    }
+}
