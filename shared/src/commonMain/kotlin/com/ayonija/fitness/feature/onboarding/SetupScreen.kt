@@ -31,6 +31,7 @@ import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 
 private val goals = listOf("General fitness", "Strength", "Endurance", "Muscle gain", "Fat loss", "Body recomposition")
+private val genders = listOf("Male", "Female")
 private val levels = listOf("Beginner", "Intermediate", "Advanced")
 private val diets = listOf("Vegetarian", "Eggetarian", "Vegan", "Non-vegetarian")
 private val equipment = listOf("Gym", "Dumbbells", "Resistance bands", "Bodyweight only")
@@ -43,6 +44,7 @@ fun SetupScreen(onFinish: () -> Unit) {
     var goal by remember { mutableIntStateOf(0) }
     var level by remember { mutableIntStateOf(0) }
     var diet by remember { mutableIntStateOf(0) }
+    var gender by remember { mutableIntStateOf(-1) } // required: -1 means not chosen yet
     var age by remember { mutableStateOf("") }
     var height by remember { mutableStateOf("") }
     var weight by remember { mutableStateOf("") }
@@ -64,6 +66,9 @@ fun SetupScreen(onFinish: () -> Unit) {
                     levels.forEachIndexed { i, l -> OptionRow(l, level == i) { level = i } }
                 }
                 1 -> {
+                    Text("Gender (required)", style = MaterialTheme.typography.titleMedium)
+                    genders.forEachIndexed { i, g -> OptionRow(g, gender == i) { gender = i } }
+                    Text("Used only to estimate your daily calorie needs.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FitTextField(age, { age = it }, "Age", "🎂")
                     FitTextField(height, { height = it }, "Height (cm)", "📏")
                     FitTextField(weight, { weight = it }, "Weight (kg)", "⚖️")
@@ -99,7 +104,7 @@ fun SetupScreen(onFinish: () -> Unit) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.padding(vertical = Spacing.lg)) {
             if (step > 0) OutlineButton("Back", { step-- }, Modifier.weight(1f))
-            PrimaryButton(if (step == 3) "Finish" else "Next", { if (step == 3) onFinish() else step++ }, Modifier.weight(1f))
+            PrimaryButton(if (step == 3) "Finish" else "Next", { if (step == 3) onFinish() else step++ }, Modifier.weight(1f), enabled = !(step == 1 && gender < 0))
         }
     }
 }
