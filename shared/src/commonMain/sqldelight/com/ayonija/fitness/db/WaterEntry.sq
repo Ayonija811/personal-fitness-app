@@ -1,0 +1,14 @@
+CREATE TABLE WaterEntryRow (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    amountMl INTEGER NOT NULL,
+    epochMillis INTEGER NOT NULL
+);
+
+-- Today's history is always queried by time, so index it.
+CREATE INDEX water_entry_time ON WaterEntryRow(epochMillis);
+
+selectAll:
+SELECT id, amountMl, epochMillis FROM WaterEntryRow ORDER BY epochMillis DESC;
+
+insertEntry:
+INSERT INTO WaterEntryRow(amountMl, epochMillis) VALUES (?, ?);
