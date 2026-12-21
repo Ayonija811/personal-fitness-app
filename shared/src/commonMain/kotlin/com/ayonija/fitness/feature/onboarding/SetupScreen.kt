@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -40,15 +41,22 @@ private val dayLabels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 private val titles = listOf("What's your goal?", "About you", "Food preferences", "Equipment & schedule")
 
 @Composable
-fun SetupScreen(onFinish: () -> Unit, viewModel: SetupViewModel = koinViewModel()) {
+fun SetupScreen(
+    onFinish: () -> Unit,
+    editing: Boolean = false,
+    onCancel: () -> Unit = {},
+    viewModel: SetupViewModel = koinViewModel(key = if (editing) "edit-profile" else "setup"),
+) {
+    // Reset before reading state, so a finished earlier edit can never close this screen immediately.
+    remember(viewModel) { if (editing) viewModel.beginEdit() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.saved) { if (state.saved) onFinish() }
-    SetupContent(state, viewModel::onEvent)
+    SetupContent(state, viewModel::onEvent, onCancel)
 }
 
 /** 4-step personalisation after sign up. All values are validated and saved to the local database. */
 @Composable
-fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit) {
+fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit, onCancel: () -> Unit = {}) {
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.xl)) {
         Spacer(Modifier.height(Spacing.lg))
         Text("Step ${state.step + 1} of 4", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -71,7 +79,7 @@ fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit) {
                     FitTextField(state.targetWeightText, { onEvent(SetupEvent.TargetWeightChanged(it)) }, "Target weight (kg)", "🎯")
                     Text("How active are you?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.md))
                     ActivityLevel.entries.forEach { a -> OptionRow(a.label, state.activity == a) { onEvent(SetupEvent.ActivityChanged(a)) } }
-                    Text("You can change all of this later.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (!state.editing) Text("You can change all of this later.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 2 -> {
                     Diet.entries.forEach { d -> OptionRow(d.label, state.diet == d) { onEvent(SetupEvent.DietChanged(d)) } }
@@ -102,7 +110,8 @@ fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), modifier = Modifier.padding(vertical = Spacing.lg)) {
             if (state.step > 0) OutlineButton("Back", { onEvent(SetupEvent.Back) }, Modifier.weight(1f))
-            PrimaryButton(if (state.isLastStep) "Finish" else "Next", { onEvent(SetupEvent.Next) }, Modifier.weight(1f), enabled = state.canGoNext)
+            else if (state.editing) OutlineButton("Cancel", onCancel, Modifier.weight(1f))
+            PrimaryButton(if (state.isLastStep) (if (state.editing) "Save changes" else "Finish") else "Next", { onEvent(SetupEvent.Next) }, Modifier.weight(1f), enabled = state.canGoNext)
         }
     }
 }

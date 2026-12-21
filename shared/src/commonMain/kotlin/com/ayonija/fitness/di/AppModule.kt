@@ -84,7 +84,7 @@ val appModule = module {
     viewModel { ProgressViewModel(get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
-    viewModel { SetupViewModel(get()) }
+    viewModel { SetupViewModel(get(), get()) }
     viewModel { AppStartViewModel(get()) }
     factory { AddWaterUseCase(get()) }
     factory { ObserveTodayWaterUseCase(get()) }
