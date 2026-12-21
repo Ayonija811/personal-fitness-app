@@ -48,6 +48,7 @@ import com.ayonija.fitness.feature.nutrition.NutritionScreen
 import com.ayonija.fitness.feature.onboarding.AuthScreen
 import com.ayonija.fitness.feature.onboarding.OnboardingScreen
 import com.ayonija.fitness.feature.onboarding.SplashScreen
+import com.ayonija.fitness.feature.progress.LogWeightScreen
 import com.ayonija.fitness.feature.progress.ProgressScreen
 import com.ayonija.fitness.feature.recipes.RecipesScreen
 import com.ayonija.fitness.feature.settings.ProfileScreen
@@ -69,6 +70,7 @@ private sealed interface Route {
     data object Setup : Route
     data object EditProfile : Route
     data object LogActivity : Route
+    data object LogWeight : Route
     data object Attendance : Route
     data class AddFood(val meal: MealType?) : Route
     data object Chat : Route
@@ -140,7 +142,7 @@ private fun AppNavHost() {
                     1 -> WorkoutScreen(onOpenWorkout = { push(Route.Session(it)) })
                     2 -> NutritionScreen(onAddFood = { push(Route.AddFood(it)) }, onPhotoMeal = { push(Route.PhotoMeal(it)) }, onOpenGoals = { push(Route.NutritionGoalsRoute) })
                     3 -> RecipesScreen(onOpenRecipe = { push(Route.RecipeDetail(it)) })
-                    else -> ProgressScreen(onOpenAttendance = { push(Route.Attendance) })
+                    else -> ProgressScreen(onOpenAttendance = { push(Route.Attendance) }, onLogWeight = { push(Route.LogWeight) })
                 }
             }
             FitBottomBar(tabs, tab, { tab = it })
@@ -149,6 +151,7 @@ private fun AppNavHost() {
         is Route.WorkoutSummary -> WorkoutSummaryScreen(route.result) { reset(Route.Main) }
         Route.Attendance -> AttendanceScreen(onBack = ::back, onLogActivity = { push(Route.LogActivity) })
         Route.LogActivity -> LogActivityScreen(onBack = ::back)
+        Route.LogWeight -> LogWeightScreen(onBack = ::back)
         is Route.AddFood -> AddFoodScreen(route.meal, onBack = ::back)
         Route.Chat -> ChatScreen(onBack = ::back)
         Route.NutritionGoalsRoute -> NutritionGoalsScreen(goalsState, goalsViewModel::onEvent, onBack = ::back)

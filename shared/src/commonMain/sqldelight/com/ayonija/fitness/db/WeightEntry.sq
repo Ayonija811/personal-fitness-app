@@ -1,0 +1,14 @@
+-- One weigh-in per calendar day. Logging again on the same day replaces it.
+CREATE TABLE WeightEntryRow (
+    dateIso TEXT PRIMARY KEY NOT NULL,
+    kg REAL NOT NULL
+);
+
+selectAll:
+SELECT * FROM WeightEntryRow ORDER BY dateIso ASC;
+
+upsertEntry:
+INSERT OR REPLACE INTO WeightEntryRow(dateIso, kg) VALUES (?, ?);
+
+deleteEntry:
+DELETE FROM WeightEntryRow WHERE dateIso = ?;

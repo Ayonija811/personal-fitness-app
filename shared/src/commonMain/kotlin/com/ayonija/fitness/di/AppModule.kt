@@ -45,7 +45,12 @@ import com.ayonija.fitness.feature.history.domain.LogActivityUseCase
 import com.ayonija.fitness.feature.history.domain.LogSessionUseCase
 import com.ayonija.fitness.feature.history.domain.MarkGymDayUseCase
 import com.ayonija.fitness.feature.history.domain.ObserveHistoryUseCase
+import com.ayonija.fitness.feature.progress.LogWeightViewModel
 import com.ayonija.fitness.feature.progress.ProgressViewModel
+import com.ayonija.fitness.feature.progress.data.SqlDelightWeightRepository
+import com.ayonija.fitness.feature.progress.domain.LogWeightUseCase
+import com.ayonija.fitness.feature.progress.domain.ObserveWeightSummaryUseCase
+import com.ayonija.fitness.feature.progress.domain.WeightRepository
 import com.ayonija.fitness.feature.recipes.RecipesViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
@@ -83,7 +88,11 @@ val appModule = module {
     factory { ObserveHistoryUseCase(get(), get()) }
     viewModel { AttendanceViewModel(get(), get(), get()) }
     viewModel { LogActivityViewModel(get()) }
-    viewModel { ProgressViewModel(get()) }
+    viewModel { ProgressViewModel(get(), get()) }
+    single<WeightRepository> { SqlDelightWeightRepository(get()) }
+    factory { LogWeightUseCase(get(), get()) }
+    factory { ObserveWeightSummaryUseCase(get(), get()) }
+    viewModel { LogWeightViewModel(get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get(), get()) }
