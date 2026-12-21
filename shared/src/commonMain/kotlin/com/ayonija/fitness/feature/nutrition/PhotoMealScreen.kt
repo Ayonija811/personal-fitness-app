@@ -36,30 +36,31 @@ import com.ayonija.fitness.core.designsystem.components.FitLinearProgress
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 import com.ayonija.fitness.core.designsystem.components.SectionTitle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ayonija.fitness.feature.nutrition.domain.MealType
+import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
+import org.koin.compose.viewmodel.koinViewModel
 
-const val DAILY_KCAL_TARGET = 1500
-const val KCAL_SO_FAR = 850
-
-private class DetectedItem(val name: String, val kcal: Int, val protein: Int, val carbs: Int, val fat: Int, servings: Int = 1) {
-    var servings by mutableIntStateOf(servings)
+@Composable
+fun PhotoMealScreen(
+    fromCamera: Boolean,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
+    viewModel: PhotoMealViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.saved) { if (state.saved) onSave() }
+    PhotoMealContent(fromCamera, state, viewModel::onEvent, onBack)
 }
 
 /**
- * Meal-by-photo flow (UI only). The photo and the detected items are placeholders:
- * real camera/gallery access and food recognition are not wired yet.
+ * Meal-by-photo flow. The photo and the detected items are placeholders (camera/gallery and
+ * recognition are not wired yet), but the target, today's intake and saving are real.
  */
 @Composable
-fun PhotoMealScreen(fromCamera: Boolean, onBack: () -> Unit, onSave: () -> Unit) {
+fun PhotoMealContent(fromCamera: Boolean, state: PhotoMealUiState, onEvent: (PhotoMealEvent) -> Unit, onBack: () -> Unit) {
     var analyzing by remember { mutableStateOf(true) }
-    var meal by remember { mutableIntStateOf(1) }
-    val items = remember {
-        mutableStateListOf(
-            DetectedItem("Paneer Paratha", 350, 12, 40, 16),
-            DetectedItem("Curd (small bowl)", 90, 5, 7, 4),
-            DetectedItem("Green Salad", 40, 2, 6, 1),
-        )
-    }
     LaunchedEffect(Unit) {
         delay(1800)
         analyzing = false
@@ -87,24 +88,27 @@ fun PhotoMealScreen(fromCamera: Boolean, onBack: () -> Unit, onSave: () -> Unit)
                     }
                 }
             } else {
-                val kcal = items.sumOf { it.kcal * it.servings }
-                val protein = items.sumOf { it.protein * it.servings }
-                val carbs = items.sumOf { it.carbs * it.servings }
-                val fat = items.sumOf { it.fat * it.servings }
-                val after = KCAL_SO_FAR + kcal
-                val left = DAILY_KCAL_TARGET - after
+                val items = state.items
+                val totals = state.mealTotals
+                val kcal = totals.kcal.roundToInt()
+                val protein = totals.proteinG.roundToInt()
+                val carbs = totals.carbsG.roundToInt()
+                val fat = totals.fatG.roundToInt()
+                val after = state.afterKcal
+                val left = state.leftKcal
+                val target = state.targetKcal
 
                 SectionTitle("We found ${items.size} items")
-                items.forEach { item ->
+                items.forEachIndexed { index, item ->
                     FitCard {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(Modifier.weight(1f)) {
-                                Text(item.name, style = MaterialTheme.typography.titleMedium)
-                                Text("${item.kcal * item.servings} kcal (estimate)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(item.food.name, style = MaterialTheme.typography.titleMedium)
+                                Text("${item.totals.kcal.roundToInt()} kcal · ${formatServings(item.servings)} x ${item.food.servingLabel} (estimate)", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            Text("−", fontSize = 28.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { if (item.servings > 1) item.servings-- }.padding(Spacing.sm))
-                            Text("${item.servings}", style = MaterialTheme.typography.titleMedium)
-                            Text("+", fontSize = 28.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { item.servings++ }.padding(Spacing.sm))
+                            Text("−", fontSize = 28.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onEvent(PhotoMealEvent.ChangeServings(index, -1.0)) }.padding(Spacing.sm))
+                            Text(formatServings(item.servings), style = MaterialTheme.typography.titleMedium)
+                            Text("+", fontSize = 28.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onEvent(PhotoMealEvent.ChangeServings(index, 1.0)) }.padding(Spacing.sm))
                         }
                     }
                 }
@@ -122,14 +126,14 @@ fun PhotoMealScreen(fromCamera: Boolean, onBack: () -> Unit, onSave: () -> Unit)
                 SectionTitle("Your daily target")
                 FitCard {
                     Row(Modifier.fillMaxWidth()) {
-                        Text("$after / $DAILY_KCAL_TARGET kcal", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text("$after / $target kcal", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         Text(
                             if (left >= 0) "$left left" else "${-left} over",
                             style = MaterialTheme.typography.labelLarge,
                             color = if (left >= 0) FitMateColors.Success else FitMateColors.Error,
                         )
                     }
-                    FitLinearProgress(after.toFloat() / DAILY_KCAL_TARGET, Modifier.padding(top = Spacing.sm), if (left >= 0) FitMateColors.Success else FitMateColors.Error)
+                    FitLinearProgress(after.toFloat() / target, Modifier.padding(top = Spacing.sm), if (left >= 0) FitMateColors.Success else FitMateColors.Error)
                     Text(
                         if (left >= 0) "Adding this keeps you within your target." else "This goes above today's target. Consider a lighter next meal.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -139,7 +143,7 @@ fun PhotoMealScreen(fromCamera: Boolean, onBack: () -> Unit, onSave: () -> Unit)
                 }
 
                 Text("Add to", style = MaterialTheme.typography.titleMedium)
-                FilterChipRow(listOf("Breakfast", "Lunch", "Dinner", "Snacks"), meal, { meal = it })
+                FilterChipRow(MealType.entries.map { it.label }, MealType.entries.indexOf(state.mealType), { onEvent(PhotoMealEvent.MealChanged(MealType.entries[it])) })
                 Text(
                     "Values are estimates from the photo. Adjust portions if they look off.",
                     style = MaterialTheme.typography.labelSmall,
@@ -149,7 +153,7 @@ fun PhotoMealScreen(fromCamera: Boolean, onBack: () -> Unit, onSave: () -> Unit)
             }
             Spacer(Modifier.height(Spacing.sm))
         }
-        if (!analyzing) PrimaryButton("Confirm & Add", onSave, Modifier.padding(vertical = Spacing.md))
+        if (!analyzing) PrimaryButton("Confirm & Add", { onEvent(PhotoMealEvent.Confirm) }, Modifier.padding(vertical = Spacing.md))
     }
 }
 

@@ -12,6 +12,7 @@ import com.ayonija.fitness.feature.hydration.domain.WaterRepository
 import com.ayonija.fitness.feature.nutrition.AddFoodViewModel
 import com.ayonija.fitness.feature.nutrition.NutritionGoalsViewModel
 import com.ayonija.fitness.feature.nutrition.NutritionViewModel
+import com.ayonija.fitness.feature.nutrition.PhotoMealViewModel
 import com.ayonija.fitness.feature.nutrition.data.SqlDelightMealRepository
 import com.ayonija.fitness.feature.nutrition.domain.AddMealUseCase
 import com.ayonija.fitness.feature.nutrition.domain.DeleteMealUseCase
@@ -49,6 +50,7 @@ val appModule = module {
     factory { SearchFoodsUseCase() }
     factory { ObserveTodayDiaryUseCase(get()) }
     viewModel { NutritionViewModel(get(), get(), get()) }
+    viewModel { PhotoMealViewModel(get(), get(), get()) }
     viewModel { AddFoodViewModel(get(), get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
