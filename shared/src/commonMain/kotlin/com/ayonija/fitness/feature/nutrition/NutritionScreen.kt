@@ -21,17 +21,19 @@ import com.ayonija.fitness.core.designsystem.Spacing
 import com.ayonija.fitness.core.designsystem.components.EmojiBadge
 import com.ayonija.fitness.core.designsystem.components.FitCard
 import com.ayonija.fitness.core.designsystem.components.FitLinearProgress
+import com.ayonija.fitness.core.designsystem.components.OutlineButton
+import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ProgressRing
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 import com.ayonija.fitness.core.designsystem.components.SectionTitle
 
 @Composable
-fun NutritionScreen(onAddFood: () -> Unit) {
+fun NutritionScreen(onAddFood: () -> Unit, onPhotoMeal: (fromCamera: Boolean) -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Nutrition", trailing = "⚙️")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("‹", fontSize = 28.sp)
-            Text("📅 Tue, 17 Dec", style = MaterialTheme.typography.titleMedium)
+            Text("Today, 17 Dec", style = MaterialTheme.typography.titleMedium)
             Text("›", fontSize = 28.sp)
         }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -46,7 +48,21 @@ fun NutritionScreen(onAddFood: () -> Unit) {
         MacroRow("Carbs", 80, 200, Color(0xFF5B7CFA))
         MacroRow("Fats", 28, 50, FitMateColors.Warning)
 
-        SectionTitle("Meals", action = "+ Add", onAction = onAddFood)
+        FitCard {
+            Text("📸 Add a meal with a photo", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "We'll find what's on your plate and check it against today's target.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(vertical = Spacing.sm),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                PrimaryButton("📷 Take Photo", { onPhotoMeal(true) }, Modifier.weight(1f))
+                OutlineButton("🖼️ Gallery", { onPhotoMeal(false) }, Modifier.weight(1f))
+            }
+        }
+
+        SectionTitle("Meals", action = "+ Add manually", onAction = onAddFood)
         FitCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 EmojiBadge("🍛")

@@ -22,6 +22,7 @@ import com.ayonija.fitness.core.designsystem.components.FitBottomBar
 import com.ayonija.fitness.feature.attendance.LogActivityScreen
 import com.ayonija.fitness.feature.home.HomeScreen
 import com.ayonija.fitness.feature.nutrition.AddFoodScreen
+import com.ayonija.fitness.feature.nutrition.PhotoMealScreen
 import com.ayonija.fitness.feature.onboarding.SetupScreen
 import com.ayonija.fitness.feature.recipes.RecipeDetailScreen
 import com.ayonija.fitness.feature.recipes.sampleRecipes
@@ -51,6 +52,7 @@ private sealed interface Route {
     data object Setup : Route
     data object LogActivity : Route
     data object AddFood : Route
+    data class PhotoMeal(val fromCamera: Boolean) : Route
     data object WorkoutSummary : Route
     data class RecipeDetail(val index: Int) : Route
 }
@@ -101,7 +103,7 @@ private fun AppNavHost() {
                         onOpenRecipes = { tab = 3 },
                     )
                     1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) }, onLogActivity = { push(Route.LogActivity) })
-                    2 -> NutritionScreen(onAddFood = { push(Route.AddFood) })
+                    2 -> NutritionScreen(onAddFood = { push(Route.AddFood) }, onPhotoMeal = { push(Route.PhotoMeal(it)) })
                     3 -> RecipesScreen(onOpenRecipe = { push(Route.RecipeDetail(it)) })
                     else -> ProgressScreen()
                 }
@@ -112,6 +114,7 @@ private fun AppNavHost() {
         Route.WorkoutSummary -> WorkoutSummaryScreen { reset(Route.Main) }
         Route.LogActivity -> LogActivityScreen(onBack = ::back)
         Route.AddFood -> AddFoodScreen(onBack = ::back)
+        is Route.PhotoMeal -> PhotoMealScreen(route.fromCamera, onBack = ::back, onSave = ::back)
         is Route.RecipeDetail -> RecipeDetailScreen(sampleRecipes[route.index], onBack = ::back)
         Route.Hydration -> HydrationScreen(waterMl, onAddWater = { waterMl += it }, onBack = ::back)
         Route.Profile -> ProfileScreen(onBack = ::back, onOpenSettings = { push(Route.Settings) }, onLogout = { tab = 0; reset(Route.Login) })
