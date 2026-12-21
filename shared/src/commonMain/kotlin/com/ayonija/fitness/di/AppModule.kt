@@ -30,6 +30,7 @@ import com.ayonija.fitness.feature.profile.data.SqlDelightProfileRepository
 import com.ayonija.fitness.feature.profile.domain.ObserveProfileUseCase
 import com.ayonija.fitness.feature.profile.domain.ProfileRepository
 import com.ayonija.fitness.feature.profile.domain.SaveProfileUseCase
+import com.ayonija.fitness.feature.workout.WorkoutSessionViewModel
 import com.ayonija.fitness.feature.workout.WorkoutViewModel
 import com.ayonija.fitness.feature.workout.data.SqlDelightWeekRepository
 import com.ayonija.fitness.feature.workout.domain.ObserveWeekUseCase
@@ -61,6 +62,7 @@ val appModule = module {
     factory { ObserveWeekUseCase(get(), get()) }
     factory { SaveWeekAdjustmentsUseCase(get()) }
     viewModel { WorkoutViewModel(get(), get()) }
+    viewModel { WorkoutSessionViewModel(get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get()) }

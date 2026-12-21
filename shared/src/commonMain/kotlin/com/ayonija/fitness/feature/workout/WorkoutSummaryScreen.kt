@@ -19,21 +19,22 @@ import com.ayonija.fitness.core.designsystem.FitMateColors
 import com.ayonija.fitness.core.designsystem.Spacing
 import com.ayonija.fitness.core.designsystem.components.FitCard
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
+import com.ayonija.fitness.feature.workout.domain.SessionResult
 
 @Composable
-fun WorkoutSummaryScreen(onDone: () -> Unit) {
+fun WorkoutSummaryScreen(result: SessionResult, onDone: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(Spacing.xl), horizontalAlignment = Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
             Text("🎉", fontSize = 96.sp)
             Spacer(Modifier.height(Spacing.lg))
-            Text("Workout Complete!", style = MaterialTheme.typography.headlineMedium)
-            Text("Nice work. Every session counts.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+            Text(if (result.setsDone >= result.totalSets) "Workout Complete!" else "Good effort!", style = MaterialTheme.typography.headlineMedium)
+            Text("${result.setsDone} of ${result.totalSets} sets done. Every session counts.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             Spacer(Modifier.height(Spacing.xl))
             FitCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-                    Stat("20 min", "Duration", MaterialTheme.colorScheme.primary)
-                    Stat("140", "Calories", FitMateColors.Calories)
-                    Stat("6", "Exercises", FitMateColors.Success)
+                    Stat("${result.minutes} min", "Duration", MaterialTheme.colorScheme.primary)
+                    Stat("${result.kcal}", "Calories (est.)", FitMateColors.Calories)
+                    Stat("${result.exercisesCompleted}", "Exercises", FitMateColors.Success)
                 }
             }
         }

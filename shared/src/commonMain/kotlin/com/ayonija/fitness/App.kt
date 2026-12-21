@@ -52,7 +52,8 @@ import com.ayonija.fitness.feature.progress.ProgressScreen
 import com.ayonija.fitness.feature.recipes.RecipesScreen
 import com.ayonija.fitness.feature.settings.ProfileScreen
 import com.ayonija.fitness.feature.settings.SettingsScreen
-import com.ayonija.fitness.feature.workout.ExerciseDetailScreen
+import com.ayonija.fitness.feature.workout.WorkoutSessionScreen
+import com.ayonija.fitness.feature.workout.domain.SessionResult
 import com.ayonija.fitness.feature.workout.WorkoutScreen
 
 private sealed interface Route {
@@ -61,7 +62,7 @@ private sealed interface Route {
     data object Login : Route
     data object SignUp : Route
     data object Main : Route
-    data object ExerciseDetail : Route
+    data class Session(val day: Int) : Route
     data object Hydration : Route
     data object Profile : Route
     data object Settings : Route
@@ -72,7 +73,7 @@ private sealed interface Route {
     data object Chat : Route
     data object NutritionGoalsRoute : Route
     data class PhotoMeal(val fromCamera: Boolean) : Route
-    data object WorkoutSummary : Route
+    data class WorkoutSummary(val result: SessionResult) : Route
     data class RecipeDetail(val index: Int) : Route
 }
 
@@ -130,12 +131,12 @@ private fun AppNavHost() {
                         onOpenChat = { push(Route.Chat) },
                         waterMl = home.waterMl,
                         onAddWater = { homeViewModel.onEvent(HomeEvent.AddWater(it)) },
-                        onStartWorkout = { push(Route.ExerciseDetail) },
+                        onStartWorkout = { tab = 1 },
                         onOpenHydration = { push(Route.Hydration) },
                         onOpenProfile = { push(Route.Profile) },
                         onOpenRecipes = { tab = 3 },
                     )
-                    1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) })
+                    1 -> WorkoutScreen(onOpenWorkout = { push(Route.Session(it)) })
                     2 -> NutritionScreen(onAddFood = { push(Route.AddFood(it)) }, onPhotoMeal = { push(Route.PhotoMeal(it)) }, onOpenGoals = { push(Route.NutritionGoalsRoute) })
                     3 -> RecipesScreen(onOpenRecipe = { push(Route.RecipeDetail(it)) })
                     else -> ProgressScreen(onOpenAttendance = { push(Route.Attendance) })
@@ -143,8 +144,8 @@ private fun AppNavHost() {
             }
             FitBottomBar(tabs, tab, { tab = it })
         }
-        Route.ExerciseDetail -> ExerciseDetailScreen(onBack = ::back, onFinish = { reset(Route.WorkoutSummary) })
-        Route.WorkoutSummary -> WorkoutSummaryScreen { reset(Route.Main) }
+        is Route.Session -> WorkoutSessionScreen(route.day, onBack = ::back, onFinish = { reset(Route.WorkoutSummary(it)) })
+        is Route.WorkoutSummary -> WorkoutSummaryScreen(route.result) { reset(Route.Main) }
         Route.Attendance -> AttendanceScreen(onBack = ::back, onLogActivity = { push(Route.LogActivity) })
         Route.LogActivity -> LogActivityScreen(onBack = ::back)
         is Route.AddFood -> AddFoodScreen(route.meal, onBack = ::back)
