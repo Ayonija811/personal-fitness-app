@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import com.ayonija.fitness.core.designsystem.FitMateTheme
 import com.ayonija.fitness.core.designsystem.components.BottomNavItem
@@ -65,7 +67,7 @@ private val tabs = listOf(
 @Preview
 fun App() {
     FitMateTheme {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeContentPadding()) {
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.White, MaterialTheme.colorScheme.background))).safeContentPadding()) {
             AppNavHost()
         }
     }

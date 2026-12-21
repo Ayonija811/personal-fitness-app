@@ -16,7 +16,7 @@ object Spacing {
 
 val FitMateShapes = Shapes(
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(16.dp), // cards
+    medium = RoundedCornerShape(20.dp), // cards
     large = RoundedCornerShape(24.dp), // sheets, big cards
 )
 

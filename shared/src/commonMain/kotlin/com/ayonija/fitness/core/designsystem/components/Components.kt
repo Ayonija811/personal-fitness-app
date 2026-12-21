@@ -28,11 +28,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -78,7 +80,8 @@ fun FitCard(
         modifier = base.fillMaxWidth(),
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        shadowElevation = 3.dp,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)),
     ) {
         Column(Modifier.padding(Spacing.lg), content = content)
     }
@@ -180,7 +183,11 @@ fun FitBottomBar(items: List<BottomNavItem>, selected: Int, onSelect: (Int) -> U
                     Modifier.clickable { onSelect(i) }.padding(horizontal = Spacing.md, vertical = Spacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(item.emoji, fontSize = 22.sp)
+                    Box(
+                        Modifier.clip(PillShape)
+                            .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
+                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
+                    ) { Text(item.emoji, fontSize = 22.sp, modifier = Modifier.then(if (active) Modifier else Modifier.alpha(0.55f))) }
                     Text(
                         item.label,
                         style = MaterialTheme.typography.labelSmall,
@@ -225,5 +232,57 @@ fun SectionTitle(title: String, modifier: Modifier = Modifier, action: String? =
         if (action != null) {
             Text(action, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable(onClick = onAction))
         }
+    }
+}
+
+/** Light lavender filled button (e.g. "Skip"). */
+@Composable
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth().height(52.dp),
+        shape = PillShape,
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primaryContainer,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+}
+
+/** Drawn dumbbell logo so we do not depend on image assets. */
+@Composable
+fun FitMateLogo(modifier: Modifier = Modifier, size: Dp = 110.dp, color: Color = MaterialTheme.colorScheme.primary) {
+    Canvas(modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        rotate(-30f) {
+            val barH = h * 0.12f
+            drawRoundRect(color.copy(alpha = 0.75f), androidx.compose.ui.geometry.Offset(w * 0.2f, h / 2 - barH / 2), Size(w * 0.6f, barH), androidx.compose.ui.geometry.CornerRadius(barH / 2))
+            fun plate(x: Float, ph: Float, shade: Float) = drawRoundRect(
+                color.copy(alpha = shade), androidx.compose.ui.geometry.Offset(x, h / 2 - ph / 2), Size(w * 0.13f, ph), androidx.compose.ui.geometry.CornerRadius(w * 0.05f),
+            )
+            plate(w * 0.06f, h * 0.58f, 1f)
+            plate(w * 0.21f, h * 0.42f, 0.85f)
+            plate(w * 0.66f, h * 0.42f, 0.85f)
+            plate(w * 0.81f, h * 0.58f, 1f)
+        }
+    }
+}
+
+/** Soft wave used at the bottom of the splash screen. */
+@Composable
+fun WaveBackground(modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primaryContainer) {
+    Canvas(modifier.fillMaxWidth().height(140.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = androidx.compose.ui.graphics.Path().apply {
+            moveTo(0f, h * 0.45f)
+            cubicTo(w * 0.25f, h * 0.1f, w * 0.5f, h * 0.9f, w * 0.75f, h * 0.45f)
+            cubicTo(w * 0.88f, h * 0.25f, w, h * 0.35f, w, h * 0.4f)
+            lineTo(w, h)
+            lineTo(0f, h)
+            close()
+        }
+        drawPath(path, color)
     }
 }

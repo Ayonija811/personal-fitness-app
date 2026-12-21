@@ -33,6 +33,7 @@ import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ProgressRing
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
+import com.ayonija.fitness.core.designsystem.components.SecondaryButton
 import kotlinx.coroutines.delay
 
 private data class WorkoutItem(val emoji: String, val name: String, val minutes: Int, val level: String)
@@ -109,12 +110,12 @@ fun ExerciseDetailScreen(onBack: () -> Unit, onFinish: () -> Unit) {
             }
         }
         Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            ProgressRing(progress = seconds / 30f, size = 200.dp, strokeWidth = 12.dp) {
+            ProgressRing(progress = seconds / 30f, size = 220.dp, strokeWidth = 14.dp) {
                 Text(formatTime(seconds), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 44.sp))
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            OutlineButton("Skip", { seconds = 30 }, Modifier.weight(1f))
+            SecondaryButton("Skip", { seconds = 30 }, Modifier.weight(1f))
             if (seconds == 0) PrimaryButton("Finish", onFinish, Modifier.weight(1f))
             else PrimaryButton(if (running) "Pause" else "Resume", { running = !running }, Modifier.weight(1f))
         }

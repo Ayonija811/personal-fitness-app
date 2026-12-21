@@ -31,10 +31,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ayonija.fitness.core.designsystem.Spacing
+import com.ayonija.fitness.core.designsystem.components.FitMateLogo
 import com.ayonija.fitness.core.designsystem.components.FitTextField
 import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
+import com.ayonija.fitness.core.designsystem.components.WaveBackground
 import kotlinx.coroutines.delay
 
 @Composable
@@ -43,11 +45,14 @@ fun SplashScreen(onDone: () -> Unit) {
         delay(1500)
         onDone()
     }
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Text("🏋️", fontSize = 80.sp)
-        Spacer(Modifier.height(Spacing.lg))
-        Text("FitMate", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
-        Text("Be Healthier. Happier.", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Box(Modifier.fillMaxSize()) {
+        WaveBackground(Modifier.align(Alignment.BottomCenter))
+        Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            FitMateLogo()
+            Spacer(Modifier.height(Spacing.lg))
+            Text("FitMate", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 40.sp), color = MaterialTheme.colorScheme.onBackground)
+            Text("Be Healthier. Happier.", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        }
     }
 }
 
@@ -68,7 +73,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
             Text("Skip", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onFinish).padding(Spacing.sm))
         }
         Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Text(current.emoji, fontSize = 120.sp)
+            Box(Modifier.size(220.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
+                Text(current.emoji, fontSize = 110.sp)
+            }
             Spacer(Modifier.height(Spacing.xl))
             Text(current.title, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
             Spacer(Modifier.height(Spacing.sm))

@@ -1,5 +1,6 @@
 package com.ayonija.fitness.feature.home
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ayonija.fitness.core.designsystem.FitMateColors
 import com.ayonija.fitness.core.designsystem.Spacing
@@ -40,13 +42,13 @@ fun HomeScreen(waterMl: Int, onAddWater: (Int) -> Unit, onStartWorkout: () -> Un
             Text("🔔", fontSize = 24.sp)
         }
 
-        FitCard {
+        FitCard(Modifier.background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f), MaterialTheme.shapes.medium)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text("Today's Goal", style = MaterialTheme.typography.titleMedium)
                     Text("Complete your workout", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                ProgressRing(progress = 0f) { Text("0%", style = MaterialTheme.typography.labelLarge) }
+                ProgressRing(progress = 0f, size = 80.dp) { Text("0%", style = MaterialTheme.typography.labelLarge) }
             }
         }
 
