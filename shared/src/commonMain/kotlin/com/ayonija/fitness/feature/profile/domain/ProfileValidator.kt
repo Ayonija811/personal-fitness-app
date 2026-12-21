@@ -2,7 +2,7 @@ package com.ayonija.fitness.feature.profile.domain
 
 /** Rules for what a profile may contain. Returns human-readable messages; empty means valid. */
 object ProfileValidator {
-    const val MIN_AGE = 16
+    const val MIN_AGE = 13
     const val MAX_AGE = 100
     const val MIN_HEIGHT_CM = 100
     const val MAX_HEIGHT_CM = 250

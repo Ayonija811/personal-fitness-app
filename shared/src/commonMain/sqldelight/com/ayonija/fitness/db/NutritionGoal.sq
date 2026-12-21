@@ -1,0 +1,17 @@
+-- Present only when the user overrides the recommended targets (id is always 1).
+CREATE TABLE NutritionGoalOverrideRow (
+    id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+    kcal INTEGER NOT NULL,
+    proteinG INTEGER NOT NULL,
+    carbsG INTEGER NOT NULL,
+    fatG INTEGER NOT NULL
+);
+
+selectOverride:
+SELECT * FROM NutritionGoalOverrideRow WHERE id = 1;
+
+upsertOverride:
+INSERT OR REPLACE INTO NutritionGoalOverrideRow(id, kcal, proteinG, carbsG, fatG) VALUES (1, ?, ?, ?, ?);
+
+clearOverride:
+DELETE FROM NutritionGoalOverrideRow;
