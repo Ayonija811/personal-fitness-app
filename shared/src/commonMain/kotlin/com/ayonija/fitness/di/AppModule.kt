@@ -9,7 +9,15 @@ import com.ayonija.fitness.feature.hydration.data.SqlDelightWaterRepository
 import com.ayonija.fitness.feature.hydration.domain.AddWaterUseCase
 import com.ayonija.fitness.feature.hydration.domain.ObserveTodayWaterUseCase
 import com.ayonija.fitness.feature.hydration.domain.WaterRepository
+import com.ayonija.fitness.feature.nutrition.AddFoodViewModel
 import com.ayonija.fitness.feature.nutrition.NutritionGoalsViewModel
+import com.ayonija.fitness.feature.nutrition.NutritionViewModel
+import com.ayonija.fitness.feature.nutrition.data.SqlDelightMealRepository
+import com.ayonija.fitness.feature.nutrition.domain.AddMealUseCase
+import com.ayonija.fitness.feature.nutrition.domain.DeleteMealUseCase
+import com.ayonija.fitness.feature.nutrition.domain.MealRepository
+import com.ayonija.fitness.feature.nutrition.domain.ObserveTodayDiaryUseCase
+import com.ayonija.fitness.feature.nutrition.domain.SearchFoodsUseCase
 import com.ayonija.fitness.feature.nutrition.data.SqlDelightNutritionGoalsRepository
 import com.ayonija.fitness.feature.nutrition.domain.NutritionGoalsRepository
 import com.ayonija.fitness.feature.nutrition.domain.ObserveNutritionPlanUseCase
@@ -35,6 +43,13 @@ val appModule = module {
     factory { SaveNutritionGoalsUseCase(get()) }
     factory { UseRecommendedGoalsUseCase(get()) }
     viewModel { NutritionGoalsViewModel(get(), get(), get()) }
+    single<MealRepository> { SqlDelightMealRepository(get()) }
+    factory { AddMealUseCase(get()) }
+    factory { DeleteMealUseCase(get()) }
+    factory { SearchFoodsUseCase() }
+    factory { ObserveTodayDiaryUseCase(get()) }
+    viewModel { NutritionViewModel(get(), get(), get()) }
+    viewModel { AddFoodViewModel(get(), get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get()) }
