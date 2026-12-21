@@ -2,6 +2,7 @@ package com.ayonija.fitness.feature.workout
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ayonija.fitness.feature.history.domain.LogSessionUseCase
 import com.ayonija.fitness.feature.workout.domain.ObserveWeekUseCase
 import com.ayonija.fitness.feature.workout.domain.SessionPhase
 import com.ayonija.fitness.feature.workout.domain.SessionProgress
@@ -10,7 +11,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -32,7 +35,10 @@ sealed interface SessionEvent {
     data object FinishEarly : SessionEvent
 }
 
-class WorkoutSessionViewModel(private val observeWeek: ObserveWeekUseCase) : ViewModel() {
+class WorkoutSessionViewModel(
+    private val observeWeek: ObserveWeekUseCase,
+    private val logSession: LogSessionUseCase,
+) : ViewModel() {
     private val _state = MutableStateFlow(SessionUiState())
     val state: StateFlow<SessionUiState> = _state.asStateFlow()
     private var started = false
@@ -49,6 +55,10 @@ class WorkoutSessionViewModel(private val observeWeek: ObserveWeekUseCase) : Vie
                 progress = session?.let { SessionProgress.start(it.exercises) },
                 weightKg = week?.weightKg ?: 60.0,
             )
+            launch {
+                val result = _state.map { it.result }.filterNotNull().first()
+                logSession(_state.value.title, result)
+            }
             while (true) {
                 delay(1000)
                 _state.update { s ->
