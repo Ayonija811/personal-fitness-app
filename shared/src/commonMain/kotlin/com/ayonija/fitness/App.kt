@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ayonija.fitness.core.designsystem.FitMateTheme
 import com.ayonija.fitness.di.appModule
+import com.ayonija.fitness.feature.chat.ChatScreen
 import com.ayonija.fitness.feature.home.HomeEvent
 import com.ayonija.fitness.feature.home.HomeViewModel
 import org.koin.compose.KoinApplication
@@ -64,6 +65,7 @@ private sealed interface Route {
     data object LogActivity : Route
     data object Attendance : Route
     data object AddFood : Route
+    data object Chat : Route
     data object NutritionGoalsRoute : Route
     data class PhotoMeal(val fromCamera: Boolean) : Route
     data object WorkoutSummary : Route
@@ -118,6 +120,7 @@ private fun AppNavHost() {
             Box(Modifier.weight(1f)) {
                 when (tab) {
                     0 -> HomeScreen(
+                        onOpenChat = { push(Route.Chat) },
                         waterMl = home.waterMl,
                         onAddWater = { homeViewModel.onEvent(HomeEvent.AddWater(it)) },
                         onStartWorkout = { push(Route.ExerciseDetail) },
@@ -138,6 +141,7 @@ private fun AppNavHost() {
         Route.Attendance -> AttendanceScreen(onBack = ::back, onLogActivity = { push(Route.LogActivity) })
         Route.LogActivity -> LogActivityScreen(onBack = ::back)
         Route.AddFood -> AddFoodScreen(onBack = ::back)
+        Route.Chat -> ChatScreen(onBack = ::back)
         Route.NutritionGoalsRoute -> NutritionGoalsScreen(goals, onSave = { goals = it; back() }, onBack = ::back)
         is Route.PhotoMeal -> PhotoMealScreen(route.fromCamera, onBack = ::back, onSave = ::back)
         is Route.RecipeDetail -> RecipeDetailScreen(sampleRecipes[route.index], onBack = ::back)

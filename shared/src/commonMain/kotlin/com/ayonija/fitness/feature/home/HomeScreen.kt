@@ -29,14 +29,14 @@ import com.ayonija.fitness.core.designsystem.components.ProgressRing
 import com.ayonija.fitness.core.designsystem.components.SectionTitle
 
 @Composable
-fun HomeScreen(waterMl: Int, onAddWater: (Int) -> Unit, onStartWorkout: () -> Unit, onOpenHydration: () -> Unit, onOpenProfile: () -> Unit, onOpenRecipes: () -> Unit) {
+fun HomeScreen(onOpenChat: () -> Unit, waterMl: Int, onAddWater: (Int) -> Unit, onStartWorkout: () -> Unit, onOpenHydration: () -> Unit, onOpenProfile: () -> Unit, onOpenRecipes: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         Row(Modifier.fillMaxWidth().padding(top = Spacing.md), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).clickable(onClick = onOpenProfile)) {
-                Text("Good Morning! 👋", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("Hello! 👋", style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text("Ayonija", style = MaterialTheme.typography.headlineMedium)
             }
             Text("🔔", fontSize = 24.sp)
@@ -56,6 +56,17 @@ fun HomeScreen(waterMl: Int, onAddWater: (Int) -> Unit, onStartWorkout: () -> Un
             StatTile("🔥", "0", "Calories", FitMateColors.Calories, Modifier.weight(1f))
             StatTile("👣", "0", "Steps", FitMateColors.Success, Modifier.weight(1f))
             StatTile("💧", "$waterMl ml", "Water", FitMateColors.Water, Modifier.weight(1f), onClick = onOpenHydration)
+        }
+
+        FitCard(onClick = onOpenChat) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                EmojiBadge("🤖", size = 48.dp)
+                Column(Modifier.weight(1f).padding(horizontal = Spacing.md)) {
+                    Text("Ask FitMate", style = MaterialTheme.typography.titleMedium)
+                    Text("Workouts, meals and hydration help", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text("›", fontSize = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
 
         SectionTitle("Water Intake", action = "Details", onAction = onOpenHydration)
