@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,34 +28,35 @@ import com.ayonija.fitness.core.designsystem.Spacing
 import com.ayonija.fitness.core.designsystem.components.FilterChipRow
 import com.ayonija.fitness.core.designsystem.components.FitCard
 import com.ayonija.fitness.core.designsystem.components.FitLinearProgress
+import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
+import com.ayonija.fitness.feature.progress.domain.WeightRange
+import com.ayonija.fitness.feature.progress.domain.WeightSummary
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ayonija.fitness.feature.history.domain.HistoryView
 import org.koin.compose.viewmodel.koinViewModel
 
-private val weights = listOf(54f, 54.4f, 54.2f, 54.8f, 55.2f, 55f, 55.6f, 55f)
-
 @Composable
-fun ProgressScreen(onOpenAttendance: () -> Unit, viewModel: ProgressViewModel = koinViewModel()) {
+fun ProgressScreen(onOpenAttendance: () -> Unit, onLogWeight: () -> Unit, viewModel: ProgressViewModel = koinViewModel()) {
     val history by viewModel.history.collectAsStateWithLifecycle()
-    ProgressContent(history, onOpenAttendance)
+    val weight by viewModel.weight.collectAsStateWithLifecycle()
+    val range by viewModel.range.collectAsStateWithLifecycle()
+    ProgressContent(history, weight, range, viewModel::setRange, onOpenAttendance, onLogWeight)
 }
 
 @Composable
-fun ProgressContent(history: HistoryView?, onOpenAttendance: () -> Unit) {
-    var range by remember { mutableIntStateOf(1) }
+fun ProgressContent(
+    history: HistoryView?,
+    weight: WeightSummary?,
+    range: WeightRange,
+    onRange: (WeightRange) -> Unit,
+    onOpenAttendance: () -> Unit,
+    onLogWeight: () -> Unit,
+) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Your Progress")
-        FilterChipRow(listOf("1W", "1M", "3M", "1Y"), range, { range = it })
-        FitCard {
-            Row(Modifier.fillMaxWidth()) {
-                Text("Weight", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("↑ +1 kg", style = MaterialTheme.typography.labelLarge, color = FitMateColors.Success)
-            }
-            Text("Sample data until weight logging is added", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text("55 kg", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp))
-            WeightChart(weights)
-        }
+        FilterChipRow(WeightRange.entries.map { it.label }, range.ordinal, { onRange(WeightRange.entries[it]) })
+        WeightCard(weight, onLogWeight)
         val stats = history?.stats
         FitCard {
             Row(Modifier.fillMaxWidth()) {
@@ -96,4 +98,45 @@ private fun WeightChart(points: List<Float>) {
         }
         points.indices.forEach { i -> drawCircle(fill, 7.dp.toPx(), point(i)); drawCircle(line, 4.dp.toPx(), point(i)) }
     }
+}
+
+@Composable
+private fun WeightCard(weight: WeightSummary?, onLogWeight: () -> Unit) {
+    FitCard {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            Text("Weight", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            val change = weight?.changeKg
+            if (change != null) {
+                val sign = if (change > 0.05) "↑ +" else if (change < -0.05) "↓ " else "→ "
+                val color = when (weight.changeIsGood) {
+                    true -> FitMateColors.Success
+                    false -> FitMateColors.Warning
+                    null -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
+                Text("$sign${formatKg(change)} kg", style = MaterialTheme.typography.labelLarge, color = color)
+            }
+        }
+        if (weight == null) return@FitCard
+        Text("${formatKg(weight.currentKg)} kg", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp))
+        if (weight.hasChart) WeightChart(weight.points)
+        else Text(
+            "Log your weight on at least two days in this period to see the chart.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = Spacing.sm),
+        )
+        Text("Target ${formatKg(weight.targetKg)} kg", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = Spacing.sm))
+        FitLinearProgress(weight.goalProgress, Modifier.padding(top = Spacing.xs), FitMateColors.Success)
+        Text(
+            if (weight.loggedToday) "Weighed in today ✓. Tap to correct." else "Not logged today",
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = Spacing.xs),
+        )
+        Spacer(Modifier.height(Spacing.sm))
+        OutlineButton("⚖️  Log weight", onLogWeight)
+    }
+}
+
+private fun formatKg(kg: Double): String {
+    val tenths = kotlin.math.round(kotlin.math.abs(kg) * 10).toLong()
+    val sign = if (kg < 0 && tenths > 0) "-" else ""
+    return "$sign${tenths / 10}.${tenths % 10}"
 }
