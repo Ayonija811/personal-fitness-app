@@ -32,7 +32,7 @@ import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 private val weights = listOf(54f, 54.4f, 54.2f, 54.8f, 55.2f, 55f, 55.6f, 55f)
 
 @Composable
-fun ProgressScreen() {
+fun ProgressScreen(onOpenAttendance: () -> Unit) {
     var range by remember { mutableIntStateOf(1) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Your Progress")
@@ -53,8 +53,11 @@ fun ProgressScreen() {
             Text("12 / 30", style = MaterialTheme.typography.headlineMedium)
             FitLinearProgress(12f / 30f, Modifier.padding(top = Spacing.sm))
         }
-        FitCard {
-            Text("Consistency", style = MaterialTheme.typography.titleMedium)
+        FitCard(onClick = onOpenAttendance) {
+            Row(Modifier.fillMaxWidth()) {
+                Text("Gym Attendance", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Text("View calendar ›", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            }
             Row(Modifier.fillMaxWidth().padding(top = Spacing.sm)) {
                 Text("This week: 3 / 5 workouts", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                 Text("🔥 4 day streak", style = MaterialTheme.typography.labelLarge, color = FitMateColors.Calories)

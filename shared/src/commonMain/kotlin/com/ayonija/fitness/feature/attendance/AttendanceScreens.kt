@@ -51,10 +51,11 @@ private val recentActivities = listOf(
     LoggedActivity("🏃", "Running", "Wed • 30 min • High"),
 )
 
-/** Attendance calendar + activity summary, shown inside the Workout tab. */
+/** Gym attendance calendar, streaks and recent activities. Opened from the Progress tab. */
 @Composable
-fun AttendanceContent(onLogActivity: () -> Unit) {
-    Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+fun AttendanceScreen(onBack: () -> Unit, onLogActivity: () -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
+        ScreenHeader("Gym Attendance", onBack = onBack)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             SummaryTile("🔥", "4 days", "Streak", FitMateColors.Calories, Modifier.weight(1f))
             SummaryTile("📅", "3 / 5", "This week", FitMateColors.Success, Modifier.weight(1f))

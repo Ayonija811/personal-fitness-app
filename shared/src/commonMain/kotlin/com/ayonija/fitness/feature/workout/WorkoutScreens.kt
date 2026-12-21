@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ayonija.fitness.core.designsystem.Spacing
-import com.ayonija.fitness.feature.attendance.AttendanceContent
 import com.ayonija.fitness.core.designsystem.components.EmojiBadge
 import com.ayonija.fitness.core.designsystem.components.FilterChipRow
 import com.ayonija.fitness.core.designsystem.components.FitCard
@@ -46,19 +45,12 @@ private val workouts = listOf(
 )
 
 @Composable
-fun WorkoutScreen(onOpenWorkout: () -> Unit, onLogActivity: () -> Unit) {
-    var section by remember { mutableIntStateOf(0) }
+fun WorkoutScreen(onOpenWorkout: () -> Unit) {
     var filter by remember { mutableIntStateOf(0) }
     val filters = listOf("All", "Beginner", "Intermediate", "Advanced")
     val shown = if (filter == 0) workouts else workouts.filter { it.level == filters[filter] }
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("Workouts", trailing = "🔍")
-        FilterChipRow(listOf("Workouts", "Attendance"), section, { section = it })
-        Spacer(Modifier.height(Spacing.md))
-        if (section == 1) {
-            AttendanceContent(onLogActivity)
-            return@Column
-        }
         FilterChipRow(filters, filter, { filter = it })
         Spacer(Modifier.height(Spacing.lg))
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
