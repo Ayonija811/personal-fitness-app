@@ -36,6 +36,7 @@ import com.ayonija.fitness.feature.attendance.LogActivityScreen
 import com.ayonija.fitness.feature.home.HomeScreen
 import com.ayonija.fitness.feature.nutrition.AddFoodScreen
 import com.ayonija.fitness.feature.nutrition.NutritionGoalsViewModel
+import com.ayonija.fitness.feature.nutrition.domain.MealType
 import com.ayonija.fitness.feature.nutrition.NutritionGoalsScreen
 import com.ayonija.fitness.feature.nutrition.PhotoMealScreen
 import com.ayonija.fitness.feature.onboarding.SetupScreen
@@ -67,7 +68,7 @@ private sealed interface Route {
     data object Setup : Route
     data object LogActivity : Route
     data object Attendance : Route
-    data object AddFood : Route
+    data class AddFood(val meal: MealType?) : Route
     data object Chat : Route
     data object NutritionGoalsRoute : Route
     data class PhotoMeal(val fromCamera: Boolean) : Route
@@ -135,7 +136,7 @@ private fun AppNavHost() {
                         onOpenRecipes = { tab = 3 },
                     )
                     1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) })
-                    2 -> NutritionScreen(goalsState.goals, onAddFood = { push(Route.AddFood) }, onPhotoMeal = { push(Route.PhotoMeal(it)) }, onOpenGoals = { push(Route.NutritionGoalsRoute) })
+                    2 -> NutritionScreen(onAddFood = { push(Route.AddFood(it)) }, onPhotoMeal = { push(Route.PhotoMeal(it)) }, onOpenGoals = { push(Route.NutritionGoalsRoute) })
                     3 -> RecipesScreen(onOpenRecipe = { push(Route.RecipeDetail(it)) })
                     else -> ProgressScreen(onOpenAttendance = { push(Route.Attendance) })
                 }
@@ -146,7 +147,7 @@ private fun AppNavHost() {
         Route.WorkoutSummary -> WorkoutSummaryScreen { reset(Route.Main) }
         Route.Attendance -> AttendanceScreen(onBack = ::back, onLogActivity = { push(Route.LogActivity) })
         Route.LogActivity -> LogActivityScreen(onBack = ::back)
-        Route.AddFood -> AddFoodScreen(onBack = ::back)
+        is Route.AddFood -> AddFoodScreen(route.meal, onBack = ::back)
         Route.Chat -> ChatScreen(onBack = ::back)
         Route.NutritionGoalsRoute -> NutritionGoalsScreen(goalsState, goalsViewModel::onEvent, onBack = ::back)
         is Route.PhotoMeal -> PhotoMealScreen(route.fromCamera, onBack = ::back, onSave = ::back)

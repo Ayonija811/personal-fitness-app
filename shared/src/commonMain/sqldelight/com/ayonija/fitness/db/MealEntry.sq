@@ -1,0 +1,26 @@
+CREATE TABLE MealEntryRow (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    mealType TEXT NOT NULL,
+    foodId TEXT NOT NULL,
+    foodName TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    servings REAL NOT NULL,
+    kcal REAL NOT NULL,
+    proteinG REAL NOT NULL,
+    carbsG REAL NOT NULL,
+    fatG REAL NOT NULL,
+    fibreG REAL NOT NULL,
+    epochMillis INTEGER NOT NULL
+);
+
+CREATE INDEX meal_entry_time ON MealEntryRow(epochMillis);
+
+selectAll:
+SELECT * FROM MealEntryRow ORDER BY epochMillis ASC;
+
+insertEntry:
+INSERT INTO MealEntryRow(mealType, foodId, foodName, emoji, servings, kcal, proteinG, carbsG, fatG, fibreG, epochMillis)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteEntry:
+DELETE FROM MealEntryRow WHERE id = ?;
