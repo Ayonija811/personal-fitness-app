@@ -30,6 +30,11 @@ import com.ayonija.fitness.feature.profile.data.SqlDelightProfileRepository
 import com.ayonija.fitness.feature.profile.domain.ObserveProfileUseCase
 import com.ayonija.fitness.feature.profile.domain.ProfileRepository
 import com.ayonija.fitness.feature.profile.domain.SaveProfileUseCase
+import com.ayonija.fitness.feature.workout.WorkoutViewModel
+import com.ayonija.fitness.feature.workout.data.SqlDelightWeekRepository
+import com.ayonija.fitness.feature.workout.domain.ObserveWeekUseCase
+import com.ayonija.fitness.feature.workout.domain.SaveWeekAdjustmentsUseCase
+import com.ayonija.fitness.feature.workout.domain.WeekRepository
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -52,6 +57,10 @@ val appModule = module {
     viewModel { NutritionViewModel(get(), get(), get()) }
     viewModel { PhotoMealViewModel(get(), get(), get()) }
     viewModel { AddFoodViewModel(get(), get()) }
+    single<WeekRepository> { SqlDelightWeekRepository(get()) }
+    factory { ObserveWeekUseCase(get(), get()) }
+    factory { SaveWeekAdjustmentsUseCase(get()) }
+    viewModel { WorkoutViewModel(get(), get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get()) }
