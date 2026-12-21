@@ -175,22 +175,30 @@ data class BottomNavItem(val label: String, val emoji: String)
 
 @Composable
 fun FitBottomBar(items: List<BottomNavItem>, selected: Int, onSelect: (Int) -> Unit) {
-    Surface(color = MaterialTheme.colorScheme.surface, border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)) {
-        Row(Modifier.fillMaxWidth().padding(vertical = Spacing.sm), horizontalArrangement = Arrangement.SpaceAround) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surface,
+        shadowElevation = 8.dp,
+        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+    ) {
+        // Each tab gets an equal share of the width, so five tabs always fit on one line.
+        Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.xs, vertical = Spacing.sm)) {
             items.forEachIndexed { i, item ->
                 val active = i == selected
                 Column(
-                    Modifier.clickable { onSelect(i) }.padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                    Modifier.weight(1f).clip(MaterialTheme.shapes.small).clickable { onSelect(i) }.padding(vertical = Spacing.xs),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
                         Modifier.clip(PillShape)
                             .background(if (active) MaterialTheme.colorScheme.primaryContainer else Color.Transparent)
-                            .padding(horizontal = Spacing.lg, vertical = Spacing.xs),
-                    ) { Text(item.emoji, fontSize = 22.sp, modifier = Modifier.then(if (active) Modifier else Modifier.alpha(0.55f))) }
+                            .padding(horizontal = Spacing.md, vertical = Spacing.xs),
+                    ) { Text(item.emoji, fontSize = 20.sp, modifier = Modifier.then(if (active) Modifier else Modifier.alpha(0.55f))) }
                     Text(
                         item.label,
                         style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        softWrap = false,
                         color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
