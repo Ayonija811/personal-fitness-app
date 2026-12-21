@@ -18,7 +18,13 @@ import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ayonija.fitness.core.designsystem.FitMateTheme
+import com.ayonija.fitness.di.appModule
+import com.ayonija.fitness.feature.home.HomeEvent
+import com.ayonija.fitness.feature.home.HomeViewModel
+import org.koin.compose.KoinApplication
+import org.koin.compose.viewmodel.koinViewModel
 import com.ayonija.fitness.core.designsystem.components.BottomNavItem
 import com.ayonija.fitness.core.designsystem.components.FitBottomBar
 import com.ayonija.fitness.feature.attendance.AttendanceScreen
@@ -75,9 +81,11 @@ private val tabs = listOf(
 @Composable
 @Preview
 fun App() {
-    FitMateTheme {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.White, MaterialTheme.colorScheme.background))).safeContentPadding()) {
-            AppNavHost()
+    KoinApplication(application = { modules(appModule) }) {
+        FitMateTheme {
+            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.White, MaterialTheme.colorScheme.background))).safeContentPadding()) {
+                AppNavHost()
+            }
         }
     }
 }
@@ -88,8 +96,9 @@ fun App() {
 private fun AppNavHost() {
     var stack by remember { mutableStateOf<List<Route>>(listOf(Route.Splash)) }
     var tab by remember { mutableIntStateOf(0) }
-    var waterMl by remember { mutableIntStateOf(750) }
     var goals by remember { mutableStateOf(NutritionGoals()) }
+    val homeViewModel = koinViewModel<HomeViewModel>()
+    val home by homeViewModel.state.collectAsStateWithLifecycle()
     fun push(route: Route) { stack = stack + route }
     fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
     fun reset(route: Route) { stack = listOf(route) }
@@ -109,8 +118,8 @@ private fun AppNavHost() {
             Box(Modifier.weight(1f)) {
                 when (tab) {
                     0 -> HomeScreen(
-                        waterMl = waterMl,
-                        onAddWater = { waterMl += it },
+                        waterMl = home.waterMl,
+                        onAddWater = { homeViewModel.onEvent(HomeEvent.AddWater(it)) },
                         onStartWorkout = { push(Route.ExerciseDetail) },
                         onOpenHydration = { push(Route.Hydration) },
                         onOpenProfile = { push(Route.Profile) },
@@ -132,7 +141,7 @@ private fun AppNavHost() {
         Route.NutritionGoalsRoute -> NutritionGoalsScreen(goals, onSave = { goals = it; back() }, onBack = ::back)
         is Route.PhotoMeal -> PhotoMealScreen(route.fromCamera, onBack = ::back, onSave = ::back)
         is Route.RecipeDetail -> RecipeDetailScreen(sampleRecipes[route.index], onBack = ::back)
-        Route.Hydration -> HydrationScreen(waterMl, onAddWater = { waterMl += it }, onBack = ::back)
+        Route.Hydration -> HydrationScreen(onBack = ::back)
         Route.Profile -> ProfileScreen(onBack = ::back, onOpenSettings = { push(Route.Settings) }, onLogout = { tab = 0; reset(Route.Login) })
         Route.Settings -> SettingsScreen(onBack = ::back)
     }
