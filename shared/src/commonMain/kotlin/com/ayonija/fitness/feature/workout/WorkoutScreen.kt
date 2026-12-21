@@ -46,13 +46,13 @@ private val DAY_FULL = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Fri
 private val MINUTE_OPTIONS = listOf(20, 30, 45, 60, 90)
 
 @Composable
-fun WorkoutScreen(onOpenWorkout: () -> Unit, viewModel: WorkoutViewModel = koinViewModel()) {
+fun WorkoutScreen(onOpenWorkout: (Int) -> Unit, viewModel: WorkoutViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     WorkoutContent(state, viewModel::onEvent, onOpenWorkout)
 }
 
 @Composable
-fun WorkoutContent(state: WorkoutUiState, onEvent: (WorkoutEvent) -> Unit, onOpenWorkout: () -> Unit) {
+fun WorkoutContent(state: WorkoutUiState, onEvent: (WorkoutEvent) -> Unit, onOpenWorkout: (Int) -> Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("This Week")
         val week = state.week
@@ -118,7 +118,7 @@ private fun DayStrip(state: WorkoutUiState, onEvent: (WorkoutEvent) -> Unit) {
 }
 
 @Composable
-private fun DayCard(state: WorkoutUiState, onOpenWorkout: () -> Unit) {
+private fun DayCard(state: WorkoutUiState, onOpenWorkout: (Int) -> Unit) {
     val entry = state.entry ?: return
     val week = state.week ?: return
     FitCard {
@@ -142,7 +142,7 @@ private fun DayCard(state: WorkoutUiState, onOpenWorkout: () -> Unit) {
                 Spacer(Modifier.height(Spacing.sm))
                 session.exercises.forEach { ExerciseRow(it) }
                 Spacer(Modifier.height(Spacing.sm))
-                PrimaryButton("Start workout", onOpenWorkout)
+                PrimaryButton("Start workout", { onOpenWorkout(state.selectedDay) })
             }
             activity != null -> Row(Modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
                 EmojiBadge(activity.type.emoji)
