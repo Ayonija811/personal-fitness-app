@@ -38,7 +38,7 @@ enum class Equipment(val label: String) {
 
 /** Age bands drive how hard and how heavy plans and calorie targets may be. */
 enum class AgeGroup {
-    TEEN, // 16-17: moderate volume, form first, no max-effort lifting, no calorie deficit
+    TEEN, // 13-17: moderate volume, form first, no max-effort lifting, no calorie deficit
     ADULT, // 18-49
     MATURE; // 50+: lower impact, longer warm-up and rest
 

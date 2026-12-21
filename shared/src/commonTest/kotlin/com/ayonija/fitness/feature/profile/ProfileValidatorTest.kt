@@ -14,15 +14,16 @@ class ProfileValidatorTest {
     }
 
     @Test
-    fun minimumAgeIs16() {
-        assertTrue(ProfileValidator.validate(sampleProfile(age = 15)).isNotEmpty())
-        assertTrue(ProfileValidator.validate(sampleProfile(age = 16)).isEmpty())
+    fun minimumAgeIs13() {
+        assertTrue(ProfileValidator.validate(sampleProfile(age = 12)).isNotEmpty())
+        assertTrue(ProfileValidator.validate(sampleProfile(age = 13)).isEmpty())
         assertTrue(ProfileValidator.validate(sampleProfile(age = 100)).isEmpty())
         assertTrue(ProfileValidator.validate(sampleProfile(age = 101)).isNotEmpty())
     }
 
     @Test
     fun ageGroupBoundaries() {
+        assertEquals(AgeGroup.TEEN, AgeGroup.of(13))
         assertEquals(AgeGroup.TEEN, AgeGroup.of(16))
         assertEquals(AgeGroup.TEEN, AgeGroup.of(17))
         assertEquals(AgeGroup.ADULT, AgeGroup.of(18))
@@ -33,6 +34,7 @@ class ProfileValidatorTest {
     @Test
     fun fatLossIsNotOfferedUnder18() {
         assertTrue(ProfileValidator.validate(sampleProfile(age = 17, goal = Goal.FAT_LOSS)).isNotEmpty())
+        assertTrue(ProfileValidator.validate(sampleProfile(age = 13, goal = Goal.FAT_LOSS)).isNotEmpty())
         assertTrue(ProfileValidator.validate(sampleProfile(age = 17, goal = Goal.STRENGTH)).isEmpty())
         assertTrue(ProfileValidator.validate(sampleProfile(age = 18, goal = Goal.FAT_LOSS)).isEmpty())
     }

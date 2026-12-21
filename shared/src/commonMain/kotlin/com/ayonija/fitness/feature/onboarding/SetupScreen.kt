@@ -65,7 +65,7 @@ fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit) {
                     Text("Gender (required)", style = MaterialTheme.typography.titleMedium)
                     Gender.entries.forEach { g -> OptionRow(g.label, state.gender == g) { onEvent(SetupEvent.GenderChanged(g)) } }
                     Text("Used only to estimate your daily calorie needs.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FitTextField(state.ageText, { onEvent(SetupEvent.AgeChanged(it)) }, "Age (16 or older)", "🎂")
+                    FitTextField(state.ageText, { onEvent(SetupEvent.AgeChanged(it)) }, "Age (13 or older)", "🎂")
                     FitTextField(state.heightText, { onEvent(SetupEvent.HeightChanged(it)) }, "Height (cm)", "📏")
                     FitTextField(state.weightText, { onEvent(SetupEvent.WeightChanged(it)) }, "Current weight (kg)", "⚖️")
                     FitTextField(state.targetWeightText, { onEvent(SetupEvent.TargetWeightChanged(it)) }, "Target weight (kg)", "🎯")
