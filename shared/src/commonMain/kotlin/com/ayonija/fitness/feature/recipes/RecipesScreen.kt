@@ -30,6 +30,12 @@ import com.ayonija.fitness.core.designsystem.components.FilterChipRow
 import com.ayonija.fitness.core.designsystem.components.FitCard
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 import com.ayonija.fitness.core.designsystem.components.SectionTitle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ayonija.fitness.feature.profile.DietFilterRow
+import com.ayonija.fitness.feature.profile.domain.Diet
+import com.ayonija.fitness.feature.profile.domain.FoodType
+import com.ayonija.fitness.feature.profile.domain.allows
+import org.koin.compose.viewmodel.koinViewModel
 
 data class Recipe(
     val emoji: String,
@@ -42,6 +48,7 @@ data class Recipe(
     val meal: String,
     val ingredients: List<String>,
     val steps: List<String>,
+    val type: FoodType = FoodType.VEGAN,
 )
 
 val sampleRecipes = listOf(
@@ -50,31 +57,49 @@ val sampleRecipes = listOf(
         listOf("Cook quinoa and let it cool.", "Chop vegetables and toss with chickpeas.", "Add quinoa, oil and lemon, mix well.")),
     Recipe("🥙", "Protein Salad", 10, 280, 22, 18, 12, "Lunch",
         listOf("100 g paneer cubes", "Cucumber, tomato, onion", "Sprouts", "Lemon, chaat masala"),
-        listOf("Lightly pan-sear the paneer.", "Mix with chopped vegetables and sprouts.", "Season and serve fresh.")),
+        listOf("Lightly pan-sear the paneer.", "Mix with chopped vegetables and sprouts.", "Season and serve fresh."), FoodType.VEGETARIAN),
     Recipe("🍲", "Moong Dal Chilla", 20, 250, 15, 30, 7, "Breakfast",
         listOf("1/2 cup moong dal (soaked)", "Green chilli, ginger", "Chopped onion", "Salt, 1 tsp oil"),
         listOf("Grind soaked dal into a batter.", "Add spices and onion.", "Cook thin chillas on a hot pan.")),
     Recipe("🍳", "Egg Bhurji Wrap", 12, 300, 20, 25, 14, "Breakfast",
         listOf("2 eggs", "1 whole wheat roti", "Onion, tomato, chilli", "Salt, turmeric"),
-        listOf("Scramble eggs with onion and tomato.", "Spoon onto a warm roti and roll.")),
+        listOf("Scramble eggs with onion and tomato.", "Spoon onto a warm roti and roll."), FoodType.EGG),
     Recipe("🍛", "Paneer Tikka Bowl", 25, 380, 24, 30, 18, "Dinner",
         listOf("150 g paneer", "Curd and tikka masala", "Bell peppers", "1/2 cup rice"),
-        listOf("Marinate paneer and peppers in curd and masala.", "Grill or pan-cook until charred.", "Serve over rice.")),
+        listOf("Marinate paneer and peppers in curd and masala.", "Grill or pan-cook until charred.", "Serve over rice."), FoodType.VEGETARIAN),
+    Recipe("🍗", "Grilled Chicken Salad", 20, 340, 34, 14, 16, "Lunch",
+        listOf("150 g chicken breast", "Lettuce, cucumber, tomato", "1 tbsp olive oil", "Lemon, pepper, salt"),
+        listOf("Season and grill the chicken until cooked through.", "Slice and place over chopped vegetables.", "Dress with oil and lemon."), FoodType.NON_VEG),
+    Recipe("🍛", "Chicken Curry & Roti", 35, 460, 36, 38, 17, "Dinner",
+        listOf("150 g chicken", "Onion, tomato, ginger-garlic", "Curry spices, 1 tsp oil", "2 whole wheat rotis"),
+        listOf("Cook the onion, tomato and spices into a masala.", "Add chicken and simmer until tender.", "Serve with warm rotis."), FoodType.NON_VEG),
+    Recipe("🐟", "Fish & Veggies", 25, 300, 30, 10, 14, "Dinner",
+        listOf("150 g fish fillet", "Zucchini, beans, carrot", "1 tsp oil", "Lemon, turmeric, salt"),
+        listOf("Marinate fish with turmeric, salt and lemon.", "Pan-sear 3-4 minutes per side.", "Saute the vegetables and serve together."), FoodType.NON_VEG),
 )
 
+/** Recipes a person on [diet] can eat, keeping their position in [sampleRecipes] so navigation by index still works. */
+fun recipesFor(diet: Diet): List<IndexedValue<Recipe>> = sampleRecipes.withIndex().filter { diet.allows(it.value.type) }
+
 @Composable
-fun RecipesScreen(onOpenRecipe: (Int) -> Unit) {
+fun RecipesScreen(onOpenRecipe: (Int) -> Unit, viewModel: RecipesViewModel = koinViewModel()) {
+    val diet by viewModel.diet.collectAsStateWithLifecycle()
     var filter by remember { mutableIntStateOf(0) }
     val filters = listOf("All", "Breakfast", "Lunch", "Dinner")
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("Healthy Recipes", trailing = "🔍")
         FilterChipRow(filters, filter, { filter = it })
+        DietFilterRow(diet, viewModel::setDiet, Modifier.padding(top = Spacing.sm))
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            sampleRecipes.forEachIndexed { index, r ->
-                if (filter == 0 || r.meal == filters[filter]) {
+            val shown = recipesFor(diet).filter { filter == 0 || it.value.meal == filters[filter] }
+            if (shown.isEmpty()) {
+                Text("No recipes for this diet and meal yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            shown.forEach { (index, r) ->
+                run {
                     FitCard(onClick = { onOpenRecipe(index) }) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             EmojiBadge(r.emoji, size = 72.dp)
