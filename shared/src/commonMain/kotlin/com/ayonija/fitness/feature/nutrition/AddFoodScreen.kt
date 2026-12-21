@@ -56,7 +56,7 @@ fun AddFoodScreen(onBack: () -> Unit) {
         FilterChipRow(meals, meal, { meal = it })
         Column(Modifier.padding(top = Spacing.md)) { FitTextField(query, { query = it }, "Search food (e.g. dal, roti)", "🔍") }
         Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = Spacing.md),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = Spacing.md, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.sm),
         ) {
             results.forEach { f ->

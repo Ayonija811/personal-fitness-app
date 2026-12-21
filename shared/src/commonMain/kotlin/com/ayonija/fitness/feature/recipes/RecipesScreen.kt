@@ -70,7 +70,7 @@ fun RecipesScreen(onOpenRecipe: (Int) -> Unit) {
         ScreenHeader("Healthy Recipes", trailing = "🔍")
         FilterChipRow(filters, filter, { filter = it })
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(top = Spacing.lg),
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
             sampleRecipes.forEachIndexed { index, r ->

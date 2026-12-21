@@ -53,7 +53,7 @@ fun WorkoutScreen(onOpenWorkout: () -> Unit) {
         ScreenHeader("Workouts", trailing = "🔍")
         FilterChipRow(filters, filter, { filter = it })
         Spacer(Modifier.height(Spacing.lg))
-        Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             shown.forEach { w ->
                 FitCard(onClick = onOpenWorkout) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
