@@ -35,41 +35,6 @@ import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 import com.ayonija.fitness.core.designsystem.components.SecondaryButton
 import kotlinx.coroutines.delay
 
-private data class WorkoutItem(val emoji: String, val name: String, val minutes: Int, val level: String)
-
-private val workouts = listOf(
-    WorkoutItem("🧘", "Full Body", 20, "Beginner"),
-    WorkoutItem("🦵", "Lower Body", 25, "Beginner"),
-    WorkoutItem("💪", "Upper Body", 25, "Intermediate"),
-    WorkoutItem("⚡", "HIIT Workout", 15, "Advanced"),
-)
-
-@Composable
-fun WorkoutScreen(onOpenWorkout: () -> Unit) {
-    var filter by remember { mutableIntStateOf(0) }
-    val filters = listOf("All", "Beginner", "Intermediate", "Advanced")
-    val shown = if (filter == 0) workouts else workouts.filter { it.level == filters[filter] }
-    Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
-        ScreenHeader("Workouts", trailing = "🔍")
-        FilterChipRow(filters, filter, { filter = it })
-        Spacer(Modifier.height(Spacing.lg))
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(bottom = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            shown.forEach { w ->
-                FitCard(onClick = onOpenWorkout) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        EmojiBadge(w.emoji)
-                        Column(Modifier.weight(1f).padding(horizontal = Spacing.md)) {
-                            Text(w.name, style = MaterialTheme.typography.titleMedium)
-                            Text("${w.minutes} min • ${w.level}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        Text("›", fontSize = 24.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                }
-            }
-        }
-    }
-}
-
 private fun formatTime(totalSeconds: Int): String {
     val m = totalSeconds / 60
     val s = totalSeconds % 60

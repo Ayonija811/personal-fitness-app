@@ -1,0 +1,17 @@
+-- One row per week that has changes. weekStart is the Monday as an ISO date (2026-12-21).
+-- unavailable / openDays: comma-separated day numbers. activities: "day:TYPE:minutes;day:TYPE:minutes".
+CREATE TABLE WeekAdjustmentRow (
+    weekStart TEXT PRIMARY KEY NOT NULL,
+    unavailable TEXT NOT NULL,
+    activities TEXT NOT NULL,
+    openDays TEXT NOT NULL
+);
+
+selectWeek:
+SELECT * FROM WeekAdjustmentRow WHERE weekStart = ?;
+
+upsertWeek:
+INSERT OR REPLACE INTO WeekAdjustmentRow(weekStart, unavailable, activities, openDays) VALUES (?, ?, ?, ?);
+
+deleteWeek:
+DELETE FROM WeekAdjustmentRow WHERE weekStart = ?;
