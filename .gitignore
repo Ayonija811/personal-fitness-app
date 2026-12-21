@@ -17,3 +17,11 @@ captures
 !*.xcworkspace/contents.xcworkspacedata
 **/xcshareddata/WorkspaceSettings.xcsettings
 node_modules/
+
+# Stray Gradle user-home folders created inside the repo (not project files)
+/caches/
+/daemon/
+/native/
+/wrapper/
+/android/
+/.tmp/
