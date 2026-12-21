@@ -53,6 +53,14 @@ fun ProgressScreen() {
             Text("12 / 30", style = MaterialTheme.typography.headlineMedium)
             FitLinearProgress(12f / 30f, Modifier.padding(top = Spacing.sm))
         }
+        FitCard {
+            Text("Consistency", style = MaterialTheme.typography.titleMedium)
+            Row(Modifier.fillMaxWidth().padding(top = Spacing.sm)) {
+                Text("This week: 3 / 5 workouts", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text("🔥 4 day streak", style = MaterialTheme.typography.labelLarge, color = FitMateColors.Calories)
+            }
+            FitLinearProgress(3f / 5f, Modifier.padding(top = Spacing.sm), FitMateColors.Success)
+        }
     }
 }
 

@@ -17,7 +17,13 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.ayonija.fitness.core.designsystem.FitMateTheme
 import com.ayonija.fitness.core.designsystem.components.BottomNavItem
 import com.ayonija.fitness.core.designsystem.components.FitBottomBar
+import com.ayonija.fitness.feature.attendance.LogActivityScreen
 import com.ayonija.fitness.feature.home.HomeScreen
+import com.ayonija.fitness.feature.nutrition.AddFoodScreen
+import com.ayonija.fitness.feature.onboarding.SetupScreen
+import com.ayonija.fitness.feature.recipes.RecipeDetailScreen
+import com.ayonija.fitness.feature.recipes.sampleRecipes
+import com.ayonija.fitness.feature.workout.WorkoutSummaryScreen
 import com.ayonija.fitness.feature.hydration.HydrationScreen
 import com.ayonija.fitness.feature.nutrition.NutritionScreen
 import com.ayonija.fitness.feature.onboarding.AuthScreen
@@ -40,6 +46,11 @@ private sealed interface Route {
     data object Hydration : Route
     data object Profile : Route
     data object Settings : Route
+    data object Setup : Route
+    data object LogActivity : Route
+    data object AddFood : Route
+    data object WorkoutSummary : Route
+    data class RecipeDetail(val index: Int) : Route
 }
 
 private val tabs = listOf(
@@ -65,34 +76,42 @@ fun App() {
 private fun AppNavHost() {
     var stack by remember { mutableStateOf<List<Route>>(listOf(Route.Splash)) }
     var tab by remember { mutableIntStateOf(0) }
+    var waterMl by remember { mutableIntStateOf(750) }
     fun push(route: Route) { stack = stack + route }
     fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
     fun reset(route: Route) { stack = listOf(route) }
 
-    when (stack.last()) {
+    when (val route = stack.last()) {
         Route.Splash -> SplashScreen { reset(Route.Onboarding) }
         Route.Onboarding -> OnboardingScreen { reset(Route.Login) }
         Route.Login -> AuthScreen(isSignUp = false, onSubmit = { reset(Route.Main) }, onSwitch = { reset(Route.SignUp) }, onBack = { reset(Route.Onboarding) })
-        Route.SignUp -> AuthScreen(isSignUp = true, onSubmit = { reset(Route.Main) }, onSwitch = { reset(Route.Login) }, onBack = { reset(Route.Onboarding) })
+        Route.SignUp -> AuthScreen(isSignUp = true, onSubmit = { reset(Route.Setup) }, onSwitch = { reset(Route.Login) }, onBack = { reset(Route.Onboarding) })
+        Route.Setup -> SetupScreen { reset(Route.Main) }
         Route.Main -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (tab) {
                     0 -> HomeScreen(
+                        waterMl = waterMl,
+                        onAddWater = { waterMl += it },
                         onStartWorkout = { push(Route.ExerciseDetail) },
                         onOpenHydration = { push(Route.Hydration) },
                         onOpenProfile = { push(Route.Profile) },
                         onOpenRecipes = { tab = 3 },
                     )
-                    1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) })
-                    2 -> NutritionScreen()
-                    3 -> RecipesScreen()
+                    1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) }, onLogActivity = { push(Route.LogActivity) })
+                    2 -> NutritionScreen(onAddFood = { push(Route.AddFood) })
+                    3 -> RecipesScreen(onOpenRecipe = { push(Route.RecipeDetail(it)) })
                     else -> ProgressScreen()
                 }
             }
             FitBottomBar(tabs, tab, { tab = it })
         }
-        Route.ExerciseDetail -> ExerciseDetailScreen(onBack = ::back)
-        Route.Hydration -> HydrationScreen(onBack = ::back)
+        Route.ExerciseDetail -> ExerciseDetailScreen(onBack = ::back, onFinish = { reset(Route.WorkoutSummary) })
+        Route.WorkoutSummary -> WorkoutSummaryScreen { reset(Route.Main) }
+        Route.LogActivity -> LogActivityScreen(onBack = ::back)
+        Route.AddFood -> AddFoodScreen(onBack = ::back)
+        is Route.RecipeDetail -> RecipeDetailScreen(sampleRecipes[route.index], onBack = ::back)
+        Route.Hydration -> HydrationScreen(waterMl, onAddWater = { waterMl += it }, onBack = ::back)
         Route.Profile -> ProfileScreen(onBack = ::back, onOpenSettings = { push(Route.Settings) }, onLogout = { tab = 0; reset(Route.Login) })
         Route.Settings -> SettingsScreen(onBack = ::back)
     }

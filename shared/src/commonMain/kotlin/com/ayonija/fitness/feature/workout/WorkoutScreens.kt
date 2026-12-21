@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ayonija.fitness.core.designsystem.Spacing
+import com.ayonija.fitness.feature.attendance.AttendanceContent
 import com.ayonija.fitness.core.designsystem.components.EmojiBadge
 import com.ayonija.fitness.core.designsystem.components.FilterChipRow
 import com.ayonija.fitness.core.designsystem.components.FitCard
@@ -44,12 +45,19 @@ private val workouts = listOf(
 )
 
 @Composable
-fun WorkoutScreen(onOpenWorkout: () -> Unit) {
+fun WorkoutScreen(onOpenWorkout: () -> Unit, onLogActivity: () -> Unit) {
+    var section by remember { mutableIntStateOf(0) }
     var filter by remember { mutableIntStateOf(0) }
     val filters = listOf("All", "Beginner", "Intermediate", "Advanced")
     val shown = if (filter == 0) workouts else workouts.filter { it.level == filters[filter] }
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("Workouts", trailing = "🔍")
+        FilterChipRow(listOf("Workouts", "Attendance"), section, { section = it })
+        Spacer(Modifier.height(Spacing.md))
+        if (section == 1) {
+            AttendanceContent(onLogActivity)
+            return@Column
+        }
         FilterChipRow(filters, filter, { filter = it })
         Spacer(Modifier.height(Spacing.lg))
         Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
@@ -77,7 +85,7 @@ private fun formatTime(totalSeconds: Int): String {
 
 /** Active workout with a countdown. Static exercise data for now. */
 @Composable
-fun ExerciseDetailScreen(onBack: () -> Unit) {
+fun ExerciseDetailScreen(onBack: () -> Unit, onFinish: () -> Unit) {
     var seconds by remember { mutableIntStateOf(30) }
     var running by remember { mutableStateOf(true) }
     LaunchedEffect(running) {
@@ -107,7 +115,8 @@ fun ExerciseDetailScreen(onBack: () -> Unit) {
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             OutlineButton("Skip", { seconds = 30 }, Modifier.weight(1f))
-            PrimaryButton(if (running) "Pause" else "Resume", { running = !running }, Modifier.weight(1f))
+            if (seconds == 0) PrimaryButton("Finish", onFinish, Modifier.weight(1f))
+            else PrimaryButton(if (running) "Pause" else "Resume", { running = !running }, Modifier.weight(1f))
         }
         Spacer(Modifier.height(Spacing.lg))
     }

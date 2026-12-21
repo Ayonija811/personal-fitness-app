@@ -20,12 +20,14 @@ import com.ayonija.fitness.core.designsystem.FitMateColors
 import com.ayonija.fitness.core.designsystem.Spacing
 import com.ayonija.fitness.core.designsystem.components.EmojiBadge
 import com.ayonija.fitness.core.designsystem.components.FitCard
+import com.ayonija.fitness.core.designsystem.components.FitLinearProgress
+import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ProgressRing
 import com.ayonija.fitness.core.designsystem.components.SectionTitle
 
 @Composable
-fun HomeScreen(onStartWorkout: () -> Unit, onOpenHydration: () -> Unit, onOpenProfile: () -> Unit, onOpenRecipes: () -> Unit) {
+fun HomeScreen(waterMl: Int, onAddWater: (Int) -> Unit, onStartWorkout: () -> Unit, onOpenHydration: () -> Unit, onOpenProfile: () -> Unit, onOpenRecipes: () -> Unit) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
@@ -51,7 +53,22 @@ fun HomeScreen(onStartWorkout: () -> Unit, onOpenHydration: () -> Unit, onOpenPr
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             StatTile("🔥", "0", "Calories", FitMateColors.Calories, Modifier.weight(1f))
             StatTile("👣", "0", "Steps", FitMateColors.Success, Modifier.weight(1f))
-            StatTile("💧", "0 ml", "Water", FitMateColors.Water, Modifier.weight(1f), onClick = onOpenHydration)
+            StatTile("💧", "$waterMl ml", "Water", FitMateColors.Water, Modifier.weight(1f), onClick = onOpenHydration)
+        }
+
+        SectionTitle("Water Intake", action = "Details", onAction = onOpenHydration)
+        FitCard {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("💧", fontSize = 28.sp)
+                Column(Modifier.weight(1f).padding(horizontal = Spacing.md)) {
+                    Text("$waterMl / 2000 ml", style = MaterialTheme.typography.titleMedium)
+                    FitLinearProgress(waterMl / 2000f, Modifier.padding(top = Spacing.sm), FitMateColors.Water)
+                }
+            }
+            Row(Modifier.padding(top = Spacing.md), horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
+                OutlineButton("+250 ml", { onAddWater(250) }, Modifier.weight(1f))
+                OutlineButton("+500 ml", { onAddWater(500) }, Modifier.weight(1f))
+            }
         }
 
         SectionTitle("Today's Workout")

@@ -26,7 +26,7 @@ import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 import com.ayonija.fitness.core.designsystem.components.SectionTitle
 
 @Composable
-fun NutritionScreen() {
+fun NutritionScreen(onAddFood: () -> Unit) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Nutrition", trailing = "⚙️")
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -46,7 +46,7 @@ fun NutritionScreen() {
         MacroRow("Carbs", 80, 200, Color(0xFF5B7CFA))
         MacroRow("Fats", 28, 50, FitMateColors.Warning)
 
-        SectionTitle("Meals", action = "+ Add")
+        SectionTitle("Meals", action = "+ Add", onAction = onAddFood)
         FitCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 EmojiBadge("🍛")
