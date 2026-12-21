@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -23,6 +24,8 @@ import com.ayonija.fitness.core.designsystem.FitMateTheme
 import com.ayonija.fitness.di.appModule
 import com.ayonija.fitness.feature.chat.ChatScreen
 import com.ayonija.fitness.feature.home.HomeEvent
+import com.ayonija.fitness.feature.onboarding.AppStartViewModel
+import kotlinx.coroutines.launch
 import com.ayonija.fitness.feature.home.HomeViewModel
 import org.koin.compose.KoinApplication
 import org.koin.compose.viewmodel.koinViewModel
@@ -100,6 +103,8 @@ private fun AppNavHost() {
     var tab by remember { mutableIntStateOf(0) }
     var goals by remember { mutableStateOf(NutritionGoals()) }
     val homeViewModel = koinViewModel<HomeViewModel>()
+    val appStart = koinViewModel<AppStartViewModel>()
+    val scope = rememberCoroutineScope()
     val home by homeViewModel.state.collectAsStateWithLifecycle()
     fun push(route: Route) { stack = stack + route }
     fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
@@ -111,11 +116,11 @@ private fun AppNavHost() {
     }
 
     when (val route = stack.last()) {
-        Route.Splash -> SplashScreen { reset(Route.Onboarding) }
+        Route.Splash -> SplashScreen { scope.launch { reset(if (appStart.hasProfile()) Route.Main else Route.Onboarding) } }
         Route.Onboarding -> OnboardingScreen { reset(Route.Login) }
         Route.Login -> AuthScreen(isSignUp = false, onSubmit = { reset(Route.Main) }, onSwitch = { reset(Route.SignUp) }, onBack = { reset(Route.Onboarding) })
         Route.SignUp -> AuthScreen(isSignUp = true, onSubmit = { reset(Route.Setup) }, onSwitch = { reset(Route.Login) }, onBack = { reset(Route.Onboarding) })
-        Route.Setup -> SetupScreen { reset(Route.Main) }
+        Route.Setup -> SetupScreen(onFinish = { reset(Route.Main) })
         Route.Main -> Column(Modifier.fillMaxSize()) {
             Box(Modifier.weight(1f)) {
                 when (tab) {
