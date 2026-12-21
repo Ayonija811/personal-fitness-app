@@ -1,0 +1,13 @@
+-- Recipes the user hearted. recipeId is a stable id from the recipe name.
+CREATE TABLE RecipeFavoriteRow (
+    recipeId TEXT PRIMARY KEY NOT NULL
+);
+
+selectAll:
+SELECT recipeId FROM RecipeFavoriteRow;
+
+insertFavorite:
+INSERT OR IGNORE INTO RecipeFavoriteRow(recipeId) VALUES (?);
+
+deleteFavorite:
+DELETE FROM RecipeFavoriteRow WHERE recipeId = ?;

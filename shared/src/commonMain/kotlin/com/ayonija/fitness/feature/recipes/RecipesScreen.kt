@@ -35,6 +35,7 @@ import com.ayonija.fitness.feature.profile.DietFilterRow
 import com.ayonija.fitness.feature.profile.domain.Diet
 import com.ayonija.fitness.feature.profile.domain.FoodType
 import com.ayonija.fitness.feature.profile.domain.allows
+import com.ayonija.fitness.feature.recipes.domain.fitsCaloriesLeft
 import org.koin.compose.viewmodel.koinViewModel
 
 data class Recipe(
@@ -49,7 +50,10 @@ data class Recipe(
     val ingredients: List<String>,
     val steps: List<String>,
     val type: FoodType = FoodType.VEGAN,
-)
+) {
+    /** Stable key for saving favourites. Derived from the name, so keep names unique. */
+    val id: String get() = name.lowercase().filter { it.isLetterOrDigit() || it == ' ' }.trim().replace(' ', '_')
+}
 
 val sampleRecipes = listOf(
     Recipe("🥗", "Veggie Bowl", 15, 320, 14, 42, 10, "Lunch",
@@ -83,9 +87,10 @@ fun recipesFor(diet: Diet): List<IndexedValue<Recipe>> = sampleRecipes.withIndex
 
 @Composable
 fun RecipesScreen(onOpenRecipe: (Int) -> Unit, viewModel: RecipesViewModel = koinViewModel()) {
-    val diet by viewModel.diet.collectAsStateWithLifecycle()
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val diet = state.diet
     var filter by remember { mutableIntStateOf(0) }
-    val filters = listOf("All", "Breakfast", "Lunch", "Dinner")
+    val filters = listOf("All", "Breakfast", "Lunch", "Dinner", "♥ Favourites")
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("Healthy Recipes", trailing = "🔍")
         FilterChipRow(filters, filter, { filter = it })
@@ -94,9 +99,15 @@ fun RecipesScreen(onOpenRecipe: (Int) -> Unit, viewModel: RecipesViewModel = koi
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(top = Spacing.lg, bottom = Spacing.xl),
             verticalArrangement = Arrangement.spacedBy(Spacing.md),
         ) {
-            val shown = recipesFor(diet).filter { filter == 0 || it.value.meal == filters[filter] }
+            val shown = recipesFor(diet).filter {
+                when (filter) {
+                    0 -> true
+                    filters.lastIndex -> it.value.id in state.favourites
+                    else -> it.value.meal == filters[filter]
+                }
+            }
             if (shown.isEmpty()) {
-                Text("No recipes for this diet and meal yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (filter == filters.lastIndex) "Tap the ♡ on a recipe to save it here." else "No recipes for this diet and meal yet.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             shown.forEach { (index, r) ->
                 run {
@@ -106,8 +117,12 @@ fun RecipesScreen(onOpenRecipe: (Int) -> Unit, viewModel: RecipesViewModel = koi
                             Column(Modifier.weight(1f).padding(horizontal = Spacing.md)) {
                                 Text(r.name, style = MaterialTheme.typography.titleMedium)
                                 Text("${r.minutes} min • ${r.kcal} kcal", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                FitBadge(r.kcal, state.caloriesLeft)
                             }
-                            Text("♡", fontSize = 22.sp, color = MaterialTheme.colorScheme.primary)
+                            Text(
+                                if (r.id in state.favourites) "♥" else "♡", fontSize = 24.sp, color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.clickable { viewModel.toggleFavourite(r) }.padding(Spacing.sm),
+                            )
                         }
                     }
                 }
@@ -117,11 +132,12 @@ fun RecipesScreen(onOpenRecipe: (Int) -> Unit, viewModel: RecipesViewModel = koi
 }
 
 @Composable
-fun RecipeDetailScreen(recipe: Recipe, onBack: () -> Unit) {
+fun RecipeDetailScreen(recipe: Recipe, onBack: () -> Unit, viewModel: RecipesViewModel = koinViewModel()) {
     var servings by remember { mutableIntStateOf(1) }
-    var favourite by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val favourite = recipe.id in state.favourites
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-        ScreenHeader(recipe.name, onBack = onBack, trailing = if (favourite) "♥" else "♡", onTrailing = { favourite = !favourite })
+        ScreenHeader(recipe.name, onBack = onBack, trailing = if (favourite) "♥" else "♡", onTrailing = { viewModel.toggleFavourite(recipe) })
         Box(Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) { EmojiBadge(recipe.emoji, size = 130.dp) }
         Text("${recipe.minutes} min • ${recipe.meal}", Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
@@ -133,6 +149,7 @@ fun RecipeDetailScreen(recipe: Recipe, onBack: () -> Unit) {
                 Text("+", fontSize = 28.sp, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(Spacing.sm).clickableIf { servings++ })
             }
         }
+        FitBadge(recipe.kcal * servings, state.caloriesLeft, detailed = true)
         SectionTitle("Nutrition (total)")
         FitCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -161,3 +178,19 @@ private fun NutrientCell(value: String, label: String, color: androidx.compose.u
 }
 
 private fun Modifier.clickableIf(onClick: () -> Unit): Modifier = this.then(Modifier.clickable(onClick = onClick))
+
+/** Shows whether the recipe fits the calories left today. Hidden when there is no daily target yet. */
+@Composable
+private fun FitBadge(kcal: Int, caloriesLeft: Int?, detailed: Boolean = false) {
+    val fits = fitsCaloriesLeft(kcal, caloriesLeft) ?: return
+    val text = when {
+        fits && detailed -> "✓ Fits your calories left today ($caloriesLeft kcal)"
+        fits -> "✓ Fits today"
+        detailed -> "More than your calories left today ($caloriesLeft kcal)"
+        else -> "More than calories left"
+    }
+    Text(
+        text, style = MaterialTheme.typography.labelSmall,
+        color = if (fits) FitMateColors.Success else MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
