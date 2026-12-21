@@ -12,7 +12,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,6 +25,8 @@ import com.ayonija.fitness.feature.attendance.AttendanceScreen
 import com.ayonija.fitness.feature.attendance.LogActivityScreen
 import com.ayonija.fitness.feature.home.HomeScreen
 import com.ayonija.fitness.feature.nutrition.AddFoodScreen
+import com.ayonija.fitness.feature.nutrition.NutritionGoals
+import com.ayonija.fitness.feature.nutrition.NutritionGoalsScreen
 import com.ayonija.fitness.feature.nutrition.PhotoMealScreen
 import com.ayonija.fitness.feature.onboarding.SetupScreen
 import com.ayonija.fitness.feature.recipes.RecipeDetailScreen
@@ -54,6 +58,7 @@ private sealed interface Route {
     data object LogActivity : Route
     data object Attendance : Route
     data object AddFood : Route
+    data object NutritionGoalsRoute : Route
     data class PhotoMeal(val fromCamera: Boolean) : Route
     data object WorkoutSummary : Route
     data class RecipeDetail(val index: Int) : Route
@@ -78,14 +83,21 @@ fun App() {
 }
 
 /** Minimal stack-based navigation for the UI-first phase. Real navigation lib comes later. */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun AppNavHost() {
     var stack by remember { mutableStateOf<List<Route>>(listOf(Route.Splash)) }
     var tab by remember { mutableIntStateOf(0) }
     var waterMl by remember { mutableIntStateOf(750) }
+    var goals by remember { mutableStateOf(NutritionGoals()) }
     fun push(route: Route) { stack = stack + route }
     fun back() { if (stack.size > 1) stack = stack.dropLast(1) }
     fun reset(route: Route) { stack = listOf(route) }
+
+    // System/gesture back: pop a screen; on a non-Home tab, go to Home first.
+    BackHandler(enabled = stack.size > 1 || (stack.last() == Route.Main && tab != 0)) {
+        if (stack.size > 1) back() else tab = 0
+    }
 
     when (val route = stack.last()) {
         Route.Splash -> SplashScreen { reset(Route.Onboarding) }
@@ -105,7 +117,7 @@ private fun AppNavHost() {
                         onOpenRecipes = { tab = 3 },
                     )
                     1 -> WorkoutScreen(onOpenWorkout = { push(Route.ExerciseDetail) })
-                    2 -> NutritionScreen(onAddFood = { push(Route.AddFood) }, onPhotoMeal = { push(Route.PhotoMeal(it)) })
+                    2 -> NutritionScreen(goals, onAddFood = { push(Route.AddFood) }, onPhotoMeal = { push(Route.PhotoMeal(it)) }, onOpenGoals = { push(Route.NutritionGoalsRoute) })
                     3 -> RecipesScreen(onOpenRecipe = { push(Route.RecipeDetail(it)) })
                     else -> ProgressScreen(onOpenAttendance = { push(Route.Attendance) })
                 }
@@ -117,6 +129,7 @@ private fun AppNavHost() {
         Route.Attendance -> AttendanceScreen(onBack = ::back, onLogActivity = { push(Route.LogActivity) })
         Route.LogActivity -> LogActivityScreen(onBack = ::back)
         Route.AddFood -> AddFoodScreen(onBack = ::back)
+        Route.NutritionGoalsRoute -> NutritionGoalsScreen(goals, onSave = { goals = it; back() }, onBack = ::back)
         is Route.PhotoMeal -> PhotoMealScreen(route.fromCamera, onBack = ::back, onSave = ::back)
         is Route.RecipeDetail -> RecipeDetailScreen(sampleRecipes[route.index], onBack = ::back)
         Route.Hydration -> HydrationScreen(waterMl, onAddWater = { waterMl += it }, onBack = ::back)
