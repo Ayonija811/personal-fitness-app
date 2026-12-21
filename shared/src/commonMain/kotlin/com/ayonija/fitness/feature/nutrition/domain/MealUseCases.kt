@@ -1,5 +1,6 @@
 package com.ayonija.fitness.feature.nutrition.domain
 
+import com.ayonija.fitness.feature.profile.domain.Diet
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -45,7 +46,7 @@ class DeleteMealUseCase(private val repository: MealRepository) {
 }
 
 class SearchFoodsUseCase {
-    operator fun invoke(query: String): List<FoodItem> = FoodCatalog.search(query)
+    operator fun invoke(query: String, diet: Diet = Diet.NON_VEGETARIAN): List<FoodItem> = FoodCatalog.search(query, diet)
 }
 
 /** Today's food diary: grand totals plus the four meal sections (always all four, even when empty). */

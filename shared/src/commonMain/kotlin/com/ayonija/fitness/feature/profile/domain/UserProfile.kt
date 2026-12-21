@@ -29,6 +29,17 @@ enum class Diet(val label: String) {
     NON_VEGETARIAN("Non-vegetarian"),
 }
 
+/** What a food or dish contains. Ordered from most to least restrictive. */
+enum class FoodType { VEGAN, VEGETARIAN, EGG, NON_VEG }
+
+/** True when someone following this diet can eat [type]. Dairy counts as vegetarian. */
+fun Diet.allows(type: FoodType): Boolean = when (this) {
+    Diet.VEGAN -> type == FoodType.VEGAN
+    Diet.VEGETARIAN -> type == FoodType.VEGAN || type == FoodType.VEGETARIAN
+    Diet.EGGETARIAN -> type != FoodType.NON_VEG
+    Diet.NON_VEGETARIAN -> true
+}
+
 enum class Equipment(val label: String) {
     GYM("Gym"),
     DUMBBELLS("Dumbbells"),

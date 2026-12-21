@@ -1,5 +1,7 @@
 package com.ayonija.fitness.feature.nutrition.domain
 
+import com.ayonija.fitness.feature.profile.domain.FoodType
+
 enum class MealType(val label: String) {
     BREAKFAST("Breakfast"),
     LUNCH("Lunch"),
@@ -28,6 +30,7 @@ data class FoodItem(
     val carbsG: Double,
     val fatG: Double,
     val fibreG: Double,
+    val type: FoodType = FoodType.VEGAN,
 )
 
 data class NutritionTotals(

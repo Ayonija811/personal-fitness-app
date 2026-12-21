@@ -46,6 +46,7 @@ import com.ayonija.fitness.feature.history.domain.LogSessionUseCase
 import com.ayonija.fitness.feature.history.domain.MarkGymDayUseCase
 import com.ayonija.fitness.feature.history.domain.ObserveHistoryUseCase
 import com.ayonija.fitness.feature.progress.ProgressViewModel
+import com.ayonija.fitness.feature.recipes.RecipesViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -67,7 +68,8 @@ val appModule = module {
     factory { ObserveTodayDiaryUseCase(get()) }
     viewModel { NutritionViewModel(get(), get(), get()) }
     viewModel { PhotoMealViewModel(get(), get(), get()) }
-    viewModel { AddFoodViewModel(get(), get()) }
+    viewModel { AddFoodViewModel(get(), get(), get()) }
+    viewModel { RecipesViewModel(get()) }
     single<WeekRepository> { SqlDelightWeekRepository(get()) }
     factory { ObserveWeekUseCase(get(), get()) }
     factory { SaveWeekAdjustmentsUseCase(get()) }

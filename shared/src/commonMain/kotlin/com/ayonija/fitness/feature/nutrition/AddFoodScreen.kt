@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +29,7 @@ import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 import com.ayonija.fitness.feature.nutrition.domain.MealType
 import kotlin.math.roundToInt
+import com.ayonija.fitness.feature.profile.DietFilterRow
 import org.koin.compose.viewmodel.koinViewModel
 
 @Composable
@@ -43,6 +46,8 @@ fun AddFoodContent(state: AddFoodUiState, onEvent: (AddFoodEvent) -> Unit, onBac
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("Add Food", onBack = onBack)
         FilterChipRow(meals.map { it.label }, meals.indexOf(state.mealType), { onEvent(AddFoodEvent.MealChanged(meals[it])) })
+        Spacer(Modifier.height(Spacing.sm))
+        DietFilterRow(state.diet, { onEvent(AddFoodEvent.DietChanged(it)) })
         Column(Modifier.padding(top = Spacing.md)) {
             FitTextField(state.query, { onEvent(AddFoodEvent.QueryChanged(it)) }, "Search food (e.g. dal, roti, idli)", "🔍")
         }

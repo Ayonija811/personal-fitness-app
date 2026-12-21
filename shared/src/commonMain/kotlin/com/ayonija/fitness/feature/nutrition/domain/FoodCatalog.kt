@@ -1,12 +1,34 @@
 package com.ayonija.fitness.feature.nutrition.domain
 
+import com.ayonija.fitness.feature.profile.domain.Diet
+import com.ayonija.fitness.feature.profile.domain.FoodType
+import com.ayonija.fitness.feature.profile.domain.allows
+
 /**
  * Curated Indian-first food list. Values are per serving and approximate (typical home-cooked portions),
  * so the UI always labels them as estimates. To be reviewed against a trusted source later.
  */
 object FoodCatalog {
+    /** Everything not listed here is plain plant food (VEGAN). Dairy and ghee dishes count as vegetarian. */
+    private val nonVegan: Map<String, FoodType> = mapOf(
+        "khichdi" to FoodType.VEGETARIAN,
+        "paneer_bhurji" to FoodType.VEGETARIAN,
+        "paneer_paratha" to FoodType.VEGETARIAN,
+        "palak_paneer" to FoodType.VEGETARIAN,
+        "curd" to FoodType.VEGETARIAN,
+        "buttermilk" to FoodType.VEGETARIAN,
+        "milk" to FoodType.VEGETARIAN,
+        "tea" to FoodType.VEGETARIAN,
+        "boiled_egg" to FoodType.EGG,
+        "egg_bhurji" to FoodType.EGG,
+        "chicken_curry" to FoodType.NON_VEG,
+        "fish_curry" to FoodType.NON_VEG,
+    )
+
+    private fun typeOf(id: String): FoodType = nonVegan[id] ?: FoodType.VEGAN
+
     private fun f(id: String, name: String, emoji: String, serving: String, kcal: Double, p: Double, c: Double, fat: Double, fibre: Double) =
-        FoodItem(id, name, emoji, serving, kcal, p, c, fat, fibre)
+        FoodItem(id, name, emoji, serving, kcal, p, c, fat, fibre, typeOf(id))
 
     val all: List<FoodItem> = listOf(
         f("roti", "Roti (wheat)", "🫓", "1 medium", 110.0, 3.5, 20.0, 2.0, 2.5),
@@ -44,11 +66,15 @@ object FoodCatalog {
         f("apple", "Apple", "🍎", "1 medium", 95.0, 0.5, 25.0, 0.3, 4.4),
     )
 
+    /** Foods a person on [diet] can eat. */
+    fun forDiet(diet: Diet): List<FoodItem> = all.filter { diet.allows(it.type) }
+
     fun byId(id: String): FoodItem? = all.firstOrNull { it.id == id }
 
     /** Case-insensitive match on the name; blank query returns everything. */
-    fun search(query: String): List<FoodItem> {
+    fun search(query: String, diet: Diet = Diet.NON_VEGETARIAN): List<FoodItem> {
         val q = query.trim()
-        return if (q.isEmpty()) all else all.filter { it.name.contains(q, ignoreCase = true) }
+        val pool = forDiet(diet)
+        return if (q.isEmpty()) pool else pool.filter { it.name.contains(q, ignoreCase = true) }
     }
 }
