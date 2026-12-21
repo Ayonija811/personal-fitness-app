@@ -25,3 +25,4 @@ node_modules/
 /wrapper/
 /android/
 /.tmp/
+/kotlin-profile/
