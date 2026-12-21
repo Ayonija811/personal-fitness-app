@@ -36,6 +36,16 @@ import com.ayonija.fitness.feature.workout.data.SqlDelightWeekRepository
 import com.ayonija.fitness.feature.workout.domain.ObserveWeekUseCase
 import com.ayonija.fitness.feature.workout.domain.SaveWeekAdjustmentsUseCase
 import com.ayonija.fitness.feature.workout.domain.WeekRepository
+import com.ayonija.fitness.feature.attendance.AttendanceViewModel
+import com.ayonija.fitness.feature.attendance.LogActivityViewModel
+import com.ayonija.fitness.feature.history.data.SqlDelightHistoryRepository
+import com.ayonija.fitness.feature.history.domain.DeleteLogUseCase
+import com.ayonija.fitness.feature.history.domain.HistoryRepository
+import com.ayonija.fitness.feature.history.domain.LogActivityUseCase
+import com.ayonija.fitness.feature.history.domain.LogSessionUseCase
+import com.ayonija.fitness.feature.history.domain.MarkGymDayUseCase
+import com.ayonija.fitness.feature.history.domain.ObserveHistoryUseCase
+import com.ayonija.fitness.feature.progress.ProgressViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -62,7 +72,16 @@ val appModule = module {
     factory { ObserveWeekUseCase(get(), get()) }
     factory { SaveWeekAdjustmentsUseCase(get()) }
     viewModel { WorkoutViewModel(get(), get()) }
-    viewModel { WorkoutSessionViewModel(get()) }
+    viewModel { WorkoutSessionViewModel(get(), get()) }
+    single<HistoryRepository> { SqlDelightHistoryRepository(get()) }
+    factory { LogSessionUseCase(get()) }
+    factory { LogActivityUseCase(get(), get()) }
+    factory { MarkGymDayUseCase(get()) }
+    factory { DeleteLogUseCase(get()) }
+    factory { ObserveHistoryUseCase(get(), get()) }
+    viewModel { AttendanceViewModel(get(), get(), get()) }
+    viewModel { LogActivityViewModel(get()) }
+    viewModel { ProgressViewModel(get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get()) }

@@ -1,0 +1,24 @@
+-- One row per finished gym session or logged activity. dateIso is the local calendar day (2026-12-21).
+CREATE TABLE WorkoutLogRow (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    dateIso TEXT NOT NULL,
+    epochMillis INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    minutes INTEGER NOT NULL,
+    kcal INTEGER NOT NULL,
+    setsDone INTEGER NOT NULL,
+    totalSets INTEGER NOT NULL
+);
+
+CREATE INDEX workoutLogDate ON WorkoutLogRow(dateIso);
+
+selectAll:
+SELECT * FROM WorkoutLogRow ORDER BY epochMillis ASC, id ASC;
+
+insertEntry:
+INSERT INTO WorkoutLogRow(dateIso, epochMillis, kind, name, emoji, minutes, kcal, setsDone, totalSets) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+deleteEntry:
+DELETE FROM WorkoutLogRow WHERE id = ?;
