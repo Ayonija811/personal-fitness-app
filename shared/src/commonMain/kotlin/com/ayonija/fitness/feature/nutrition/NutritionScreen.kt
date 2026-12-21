@@ -120,26 +120,31 @@ private fun MacroRow(name: String, value: Int, goal: Int, color: Color) {
     }
 }
 
-/** Edit daily calorie and macro targets. Steps keep values in a sensible range. */
+/** Edit daily calorie and macro targets. Shows the recommendation and why, and lets the user override it. */
 @Composable
-fun NutritionGoalsScreen(goals: NutritionGoals, onSave: (NutritionGoals) -> Unit, onBack: () -> Unit) {
-    var draft by remember { mutableStateOf(goals) }
+fun NutritionGoalsScreen(state: GoalsUiState, onEvent: (GoalsEvent) -> Unit, onBack: () -> Unit) {
+    var draft by remember(state.goals) { mutableStateOf(state.goals) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         ScreenHeader("Nutrition Goals", onBack = onBack)
+        state.recommended?.let { rec ->
+            FitCard {
+                Text(if (state.isCustom) "Your custom targets are active" else "Recommended for you", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "${rec.kcal} kcal • P ${rec.protein} g • C ${rec.carbs} g • F ${rec.fat} g",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = FitMateColors.Success,
+                    modifier = Modifier.padding(vertical = Spacing.sm),
+                )
+                state.notes.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
         GoalStepper("Calories", "kcal", draft.kcal, 50, 1200, 4000) { draft = draft.copy(kcal = it) }
         GoalStepper("Protein", "g", draft.protein, 5, 30, 300) { draft = draft.copy(protein = it) }
         GoalStepper("Carbs", "g", draft.carbs, 5, 50, 600) { draft = draft.copy(carbs = it) }
         GoalStepper("Fats", "g", draft.fat, 5, 20, 200) { draft = draft.copy(fat = it) }
-        FitCard {
-            Text(
-                "Targets are yours to adjust. These are general guidelines, not medical advice. " +
-                    "If you have a health condition, check with a doctor or dietitian.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        PrimaryButton("Save Goals", { onSave(draft) })
-        OutlineButton("Reset to default", { draft = NutritionGoals() })
+        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
+        PrimaryButton("Save my targets", { onEvent(GoalsEvent.Save(draft)); onBack() })
+        if (state.recommended != null) OutlineButton("Use recommended", { onEvent(GoalsEvent.UseRecommended); onBack() })
     }
 }
 
