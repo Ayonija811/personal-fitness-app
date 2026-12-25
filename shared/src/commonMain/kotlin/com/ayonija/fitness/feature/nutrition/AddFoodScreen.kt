@@ -48,6 +48,19 @@ fun AddFoodContent(state: AddFoodUiState, onEvent: (AddFoodEvent) -> Unit, onBac
         FilterChipRow(meals.map { it.label }, meals.indexOf(state.mealType), { onEvent(AddFoodEvent.MealChanged(meals[it])) })
         Spacer(Modifier.height(Spacing.sm))
         DietFilterRow(state.diet, { onEvent(AddFoodEvent.DietChanged(it)) })
+        if (state.avoid.isNotEmpty()) {
+            Row(Modifier.padding(top = Spacing.sm), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (state.showHidden) "Showing foods with: ${state.avoid.joinToString { it.label }}"
+                    else "Hiding foods with: ${state.avoid.joinToString { it.label }}",
+                    style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f),
+                )
+                Text(
+                    if (state.showHidden) "Hide again" else "Show anyway", style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary, modifier = Modifier.clickable { onEvent(AddFoodEvent.ToggleShowHidden) }.padding(Spacing.sm),
+                )
+            }
+        }
         Column(Modifier.padding(top = Spacing.md)) {
             FitTextField(state.query, { onEvent(AddFoodEvent.QueryChanged(it)) }, "Search food (e.g. dal, roti, idli)", "🔍")
         }
