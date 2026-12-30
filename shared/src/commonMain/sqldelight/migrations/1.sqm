@@ -1,0 +1,92 @@
+-- Version 1 -> 2.
+-- Before this file existed the database stayed at version 1 while tables were added, so installs made by
+-- older development builds can be missing any of these. IF NOT EXISTS makes the migration safe for all of them.
+
+CREATE TABLE IF NOT EXISTS UserProfileRow (
+    id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+    age INTEGER NOT NULL,
+    gender TEXT NOT NULL,
+    heightCm INTEGER NOT NULL,
+    weightKg REAL NOT NULL,
+    targetWeightKg REAL NOT NULL,
+    goal TEXT NOT NULL,
+    activityLevel TEXT NOT NULL,
+    experience TEXT NOT NULL,
+    diet TEXT NOT NULL,
+    allergies TEXT NOT NULL,
+    equipment TEXT NOT NULL,
+    workoutDays TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS NutritionGoalOverrideRow (
+    id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+    kcal INTEGER NOT NULL,
+    proteinG INTEGER NOT NULL,
+    carbsG INTEGER NOT NULL,
+    fatG INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS MealEntryRow (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    mealType TEXT NOT NULL,
+    foodId TEXT NOT NULL,
+    foodName TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    servings REAL NOT NULL,
+    kcal REAL NOT NULL,
+    proteinG REAL NOT NULL,
+    carbsG REAL NOT NULL,
+    fatG REAL NOT NULL,
+    fibreG REAL NOT NULL,
+    epochMillis INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS meal_entry_time ON MealEntryRow(epochMillis);
+
+CREATE TABLE IF NOT EXISTS WeekAdjustmentRow (
+    weekStart TEXT PRIMARY KEY NOT NULL,
+    unavailable TEXT NOT NULL,
+    activities TEXT NOT NULL,
+    openDays TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS WorkoutLogRow (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    dateIso TEXT NOT NULL,
+    epochMillis INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL,
+    emoji TEXT NOT NULL,
+    minutes INTEGER NOT NULL,
+    kcal INTEGER NOT NULL,
+    setsDone INTEGER NOT NULL,
+    totalSets INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS workoutLogDate ON WorkoutLogRow(dateIso);
+
+CREATE TABLE IF NOT EXISTS WeightEntryRow (
+    dateIso TEXT PRIMARY KEY NOT NULL,
+    kg REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS RecipeFavoriteRow (
+    recipeId TEXT PRIMARY KEY NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS AccountRow (
+    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    passwordHash TEXT NOT NULL,
+    salt TEXT NOT NULL,
+    iterations INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS SessionRow (
+    id INTEGER PRIMARY KEY NOT NULL CHECK (id = 1),
+    accountId INTEGER NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS AppSettingRow (
+    settingKey TEXT PRIMARY KEY NOT NULL,
+    settingValue TEXT NOT NULL
+);
