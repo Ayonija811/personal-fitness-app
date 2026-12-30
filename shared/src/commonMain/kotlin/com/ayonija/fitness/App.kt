@@ -1,5 +1,7 @@
 package com.ayonija.fitness
 
+import com.ayonija.fitness.feature.auth.RecoveryCodeScreen
+import com.ayonija.fitness.feature.auth.ResetPasswordScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,6 +78,8 @@ private sealed interface Route {
     @Serializable data object Onboarding : Route
     @Serializable data object Login : Route
     @Serializable data object SignUp : Route
+    @Serializable data object ResetPassword : Route
+    @Serializable data object RecoveryCode : Route
     @Serializable data object Main : Route
     @Serializable data class Session(val day: Int) : Route
     @Serializable data object Hydration : Route
@@ -173,8 +177,10 @@ private fun AppNavHost() {
             }
         }
         composable<Route.Onboarding> { OnboardingScreen { reset(Route.Login) } }
-        composable<Route.Login> { AuthScreen(isSignUp = false, onSubmit = { scope.launch { reset(if (appStart.hasProfile()) Route.Main else Route.Setup) } }, onSwitch = { reset(Route.SignUp) }, onBack = { reset(Route.Onboarding) }) }
+        composable<Route.Login> { AuthScreen(isSignUp = false, onSubmit = { scope.launch { reset(if (appStart.hasProfile()) Route.Main else Route.Setup) } }, onSwitch = { reset(Route.SignUp) }, onBack = { reset(Route.Onboarding) }, onForgotPassword = { push(Route.ResetPassword) }) }
         composable<Route.SignUp> { AuthScreen(isSignUp = true, onSubmit = { reset(Route.Setup) }, onSwitch = { reset(Route.Login) }, onBack = { reset(Route.Onboarding) }) }
+        composable<Route.ResetPassword> { ResetPasswordScreen(onBack = ::back, onDone = { reset(Route.Login) }) }
+        composable<Route.RecoveryCode> { RecoveryCodeScreen(onBack = ::back) }
         composable<Route.Setup> { SetupScreen(onFinish = { reset(Route.Main) }) }
         composable<Route.Main> {
             Column(Modifier.fillMaxSize()) {
@@ -229,6 +235,7 @@ private fun AppNavHost() {
                 onEditProfile = { push(Route.EditProfile) },
                 onOpenNutritionGoals = { push(Route.NutritionGoalsRoute) },
                 onOpenWorkoutPlan = { tab = 1; reset(Route.Main) },
+                onOpenRecovery = { push(Route.RecoveryCode) },
             )
         }
         composable<Route.EditProfile> { SetupScreen(onFinish = ::back, editing = true, onCancel = ::back) }

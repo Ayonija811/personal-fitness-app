@@ -1,5 +1,6 @@
 package com.ayonija.fitness.feature.onboarding
 
+import com.ayonija.fitness.feature.auth.RecoveryCodePanel
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -109,6 +110,7 @@ fun AuthScreen(
     onSubmit: () -> Unit,
     onSwitch: () -> Unit,
     onBack: () -> Unit,
+    onForgotPassword: () -> Unit = {},
     viewModel: AuthViewModel = koinViewModel(key = if (isSignUp) "auth-sign-up" else "auth-sign-in"),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -116,6 +118,12 @@ fun AuthScreen(
     val name = state.name
     val email = state.email
     val password = state.password
+    state.recoveryCode?.let { code ->
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.xl, vertical = Spacing.xl)) {
+            RecoveryCodePanel(code, "I've saved it, continue") { viewModel.onEvent(AuthEvent.RecoverySaved, isSignUp) }
+        }
+        return
+    }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.xl)) {
         ScreenHeader(title = "", onBack = onBack)
         Spacer(Modifier.height(Spacing.lg))
@@ -138,11 +146,14 @@ fun AuthScreen(
         }
         PrimaryButton(if (isSignUp) "Sign Up" else "Sign In", { viewModel.onEvent(AuthEvent.Submit, isSignUp) }, enabled = !state.busy)
         Spacer(Modifier.height(Spacing.md))
-        Text(
-            if (isSignUp) "Your account and data stay on this phone. There is no cloud backup yet, so a lost phone means lost data."
-            else "Forgot your password? Password reset needs an online account service, which FitMate does not use yet.",
-            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (isSignUp) {
+            Text(
+                "Your account and data stay on this phone. There is no cloud backup yet, so a lost phone means lost data.",
+                style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            Text("Forgot password?", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clickable(onClick = onForgotPassword))
+        }
         Spacer(Modifier.height(Spacing.xl))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Text(

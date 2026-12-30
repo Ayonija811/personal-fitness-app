@@ -1,0 +1,3 @@
+-- Version 2 -> 3: recovery code for resetting a forgotten password on this device.
+ALTER TABLE AccountRow ADD COLUMN recoveryHash TEXT;
+ALTER TABLE AccountRow ADD COLUMN recoverySalt TEXT;
