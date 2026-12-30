@@ -44,7 +44,8 @@ class LoginUseCase(
             return AuthResult.Invalid(listOf("Too many attempts. Try again in $seconds seconds."))
         }
         val stored = repository.credentialsFor(AuthValidator.normalizeEmail(email))
-        // Same message whether the email or the password is wrong, so emails cannot be probed.
+        // The account lives only on this phone (one per device), so saying which part is wrong reveals nothing
+        // an attacker could use and is much clearer for the user. Recovery-code reset keeps one generic message.
         val ok = stored != null && PasswordHasher.matches(password, stored.salt.hexToBytes(), stored.iterations, stored.passwordHash)
         if (!ok) {
             failures++
@@ -52,7 +53,12 @@ class LoginUseCase(
                 failures = 0
                 lockedUntil = now + LOCK_MILLIS
             }
-            return AuthResult.Invalid(listOf("Email or password is incorrect"))
+            val message = when {
+                stored != null -> "Password is incorrect"
+                !repository.hasAccounts() -> "No account on this device yet. Please sign up."
+                else -> "No account with this email on this device."
+            }
+            return AuthResult.Invalid(listOf(message))
         }
         failures = 0
         repository.setSession(stored.account.id)
