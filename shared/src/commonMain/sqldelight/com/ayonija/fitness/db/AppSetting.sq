@@ -1,0 +1,11 @@
+-- Simple key/value store for app preferences (theme, reminders). Unknown or bad values fall back to defaults in code.
+CREATE TABLE AppSettingRow (
+    settingKey TEXT PRIMARY KEY NOT NULL,
+    settingValue TEXT NOT NULL
+);
+
+selectAll:
+SELECT * FROM AppSettingRow;
+
+upsert:
+INSERT OR REPLACE INTO AppSettingRow(settingKey, settingValue) VALUES (?, ?);

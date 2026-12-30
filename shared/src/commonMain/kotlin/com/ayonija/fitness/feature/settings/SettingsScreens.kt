@@ -29,28 +29,41 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ayonija.fitness.core.designsystem.Spacing
+import com.ayonija.fitness.feature.settings.domain.AppSettings
+import com.ayonija.fitness.feature.settings.domain.ThemeMode
+import org.koin.compose.viewmodel.koinViewModel
 import com.ayonija.fitness.core.designsystem.components.FilterChipRow
 import com.ayonija.fitness.core.designsystem.components.FitCard
 import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
-    var theme by remember { mutableIntStateOf(0) }
+fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
     var units by remember { mutableIntStateOf(0) }
-    var reminders by remember { mutableStateOf(true) }
     var tips by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         ScreenHeader("Settings", onBack = onBack)
         Text("Appearance", style = MaterialTheme.typography.titleMedium)
-        FilterChipRow(listOf("Light Mode", "Dark Mode"), theme, { theme = it })
-        if (theme == 1) Text("Dark mode is coming later.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FilterChipRow(ThemeMode.entries.map { it.label }, settings.themeMode.ordinal, { viewModel.onEvent(SettingsEvent.Theme(ThemeMode.entries[it])) })
         Text("Health Units", style = MaterialTheme.typography.titleMedium)
         FilterChipRow(listOf("Metric (kg, cm)", "Imperial (lb, in)"), units, { units = it })
+        if (units == 1) Text("Imperial display is coming later. Values stay in kg and cm for now.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Notifications", style = MaterialTheme.typography.titleMedium)
         FitCard {
-            SwitchRow("Workout Reminders", reminders) { reminders = it }
+            SwitchRow("Water reminders", settings.waterReminders) { viewModel.onEvent(SettingsEvent.WaterReminders(it)) }
+            if (settings.waterReminders) {
+                Text("Remind me every", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FilterChipRow(AppSettings.WATER_INTERVALS.map { "$it h" }, AppSettings.WATER_INTERVALS.indexOf(settings.waterIntervalHours), { viewModel.onEvent(SettingsEvent.WaterInterval(AppSettings.WATER_INTERVALS[it])) })
+                Text("Between 8:00 and 21:00", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            SwitchRow("Workout reminder", settings.workoutReminder) { viewModel.onEvent(SettingsEvent.WorkoutReminder(it)) }
+            if (settings.workoutReminder) {
+                Text("Remind me at", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                FilterChipRow(AppSettings.WORKOUT_HOURS.map { hourLabel(it) }, AppSettings.WORKOUT_HOURS.indexOf(settings.workoutReminderHour), { viewModel.onEvent(SettingsEvent.WorkoutHour(AppSettings.WORKOUT_HOURS[it])) })
+            }
             SwitchRow("Daily Health Tips", tips) { tips = it }
         }
         FitCard {
@@ -61,6 +74,11 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 }
 
+private fun hourLabel(hour: Int): String {
+    val h12 = if (hour % 12 == 0) 12 else hour % 12
+    return "$h12 ${if (hour < 12) "AM" else "PM"}"
+}
+
 @Composable
 fun ProfileScreen(
     onBack: () -> Unit,
@@ -69,16 +87,18 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     onOpenNutritionGoals: () -> Unit,
     onOpenWorkoutPlan: () -> Unit,
+    viewModel: AccountViewModel = koinViewModel(),
 ) {
+    val account by viewModel.account.collectAsStateWithLifecycle()
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Profile", onBack = onBack, trailing = "⚙️", onTrailing = onOpenSettings)
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(80.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary), contentAlignment = Alignment.Center) {
-                Text("A", color = MaterialTheme.colorScheme.onPrimary, fontSize = 36.sp)
+                Text(account?.name?.firstOrNull()?.uppercase() ?: "F", color = MaterialTheme.colorScheme.onPrimary, fontSize = 36.sp)
             }
             Spacer(Modifier.height(Spacing.sm))
-            Text("Ayonija Srivastava", style = MaterialTheme.typography.titleLarge)
-            Text("ayonija@example.com", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(account?.name ?: "FitMate user", style = MaterialTheme.typography.titleLarge)
+            Text(account?.email ?: "Not signed in", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         FitCard {
             NavRow("✏️", "Edit Profile & Goals", onEditProfile)

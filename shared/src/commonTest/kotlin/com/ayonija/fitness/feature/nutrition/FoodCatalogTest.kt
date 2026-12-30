@@ -49,3 +49,36 @@ class FoodCatalogTest {
         assertEquals(MealType.DINNER, MealType.forHour(2))
     }
 }
+
+class FoodCatalogDataTest {
+    @Test
+    fun catalogHasGrownAndStillHasUniqueNames() {
+        assertTrue(FoodCatalog.all.size >= 85)
+        assertEquals(FoodCatalog.all.size, FoodCatalog.all.map { it.name.lowercase() }.toSet().size)
+    }
+
+    @Test
+    fun servingLabelsAndEmojisAreFilledIn() {
+        FoodCatalog.all.forEach {
+            assertTrue(it.servingLabel.isNotBlank() && it.emoji.isNotBlank() && it.name.isNotBlank(), it.id)
+            assertTrue(it.kcal < 800, "${it.id} looks too high for one serving")
+        }
+    }
+
+    @Test
+    fun everyDietHasEnoughChoicesForEveryMeal() {
+        com.ayonija.fitness.feature.profile.domain.Diet.entries.forEach { diet ->
+            assertTrue(FoodCatalog.forDiet(diet).size >= 50, "$diet has too few foods")
+        }
+    }
+
+    @Test
+    fun peanutAndNutProductsAreTagged() {
+        listOf("peanuts_roasted", "peanut_butter", "poha").forEach {
+            assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.PEANUT in FoodCatalog.byId(it)!!.allergens, it)
+        }
+        listOf("almonds", "walnuts", "cashews").forEach {
+            assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.TREE_NUT in FoodCatalog.byId(it)!!.allergens, it)
+        }
+    }
+}
