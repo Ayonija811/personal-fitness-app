@@ -7,6 +7,9 @@ import com.ayonija.fitness.feature.history.domain.ObserveHistoryUseCase
 import com.ayonija.fitness.feature.progress.domain.ObserveWeightSummaryUseCase
 import com.ayonija.fitness.feature.progress.domain.WeightRange
 import com.ayonija.fitness.feature.progress.domain.WeightSummary
+import com.ayonija.fitness.feature.settings.domain.SettingsRepository
+import com.ayonija.fitness.feature.settings.domain.UnitSystem
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,7 +18,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 
-class ProgressViewModel(observeHistory: ObserveHistoryUseCase, observeWeight: ObserveWeightSummaryUseCase) : ViewModel() {
+class ProgressViewModel(observeHistory: ObserveHistoryUseCase, observeWeight: ObserveWeightSummaryUseCase, settings: SettingsRepository) : ViewModel() {
+    val units: StateFlow<UnitSystem> = settings.settings.map { it.units }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UnitSystem.METRIC)
+
     val history: StateFlow<HistoryView?> = observeHistory().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     private val _range = MutableStateFlow(WeightRange.MONTH)

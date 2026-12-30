@@ -1,5 +1,7 @@
 package com.ayonija.fitness.feature.progress
 
+import com.ayonija.fitness.feature.settings.domain.UnitSystem
+import com.ayonija.fitness.feature.settings.domain.Units
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,7 +43,8 @@ fun ProgressScreen(onOpenAttendance: () -> Unit, onLogWeight: () -> Unit, viewMo
     val history by viewModel.history.collectAsStateWithLifecycle()
     val weight by viewModel.weight.collectAsStateWithLifecycle()
     val range by viewModel.range.collectAsStateWithLifecycle()
-    ProgressContent(history, weight, range, viewModel::setRange, onOpenAttendance, onLogWeight)
+    val units by viewModel.units.collectAsStateWithLifecycle()
+    ProgressContent(history, weight, range, viewModel::setRange, onOpenAttendance, onLogWeight, units)
 }
 
 @Composable
@@ -52,11 +55,12 @@ fun ProgressContent(
     onRange: (WeightRange) -> Unit,
     onOpenAttendance: () -> Unit,
     onLogWeight: () -> Unit,
+    units: UnitSystem = UnitSystem.METRIC,
 ) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         ScreenHeader("Your Progress")
         FilterChipRow(WeightRange.entries.map { it.label }, range.ordinal, { onRange(WeightRange.entries[it]) })
-        WeightCard(weight, onLogWeight)
+        WeightCard(weight, onLogWeight, units)
         val stats = history?.stats
         FitCard {
             Row(Modifier.fillMaxWidth()) {
@@ -101,7 +105,7 @@ private fun WeightChart(points: List<Float>) {
 }
 
 @Composable
-private fun WeightCard(weight: WeightSummary?, onLogWeight: () -> Unit) {
+private fun WeightCard(weight: WeightSummary?, onLogWeight: () -> Unit, units: UnitSystem) {
     FitCard {
         Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
             Text("Weight", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -113,18 +117,18 @@ private fun WeightCard(weight: WeightSummary?, onLogWeight: () -> Unit) {
                     false -> FitMateColors.Warning
                     null -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
-                Text("$sign${formatKg(change)} kg", style = MaterialTheme.typography.labelLarge, color = color)
+                Text("$sign${Units.formatNumber(Units.kgToDisplay(change, units))} ${Units.weightUnit(units)}", style = MaterialTheme.typography.labelLarge, color = color)
             }
         }
         if (weight == null) return@FitCard
-        Text("${formatKg(weight.currentKg)} kg", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp))
+        Text(Units.formatWeight(weight.currentKg, units), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 36.sp))
         if (weight.hasChart) WeightChart(weight.points)
         else Text(
             "Log your weight on at least two days in this period to see the chart.",
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(vertical = Spacing.sm),
         )
-        Text("Target ${formatKg(weight.targetKg)} kg", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = Spacing.sm))
+        Text("Target ${Units.formatWeight(weight.targetKg, units)}", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = Spacing.sm))
         FitLinearProgress(weight.goalProgress, Modifier.padding(top = Spacing.xs), FitMateColors.Success)
         Text(
             if (weight.loggedToday) "Weighed in today ✓. Tap to correct." else "Not logged today",
@@ -133,10 +137,4 @@ private fun WeightCard(weight: WeightSummary?, onLogWeight: () -> Unit) {
         Spacer(Modifier.height(Spacing.sm))
         OutlineButton("⚖️  Log weight", onLogWeight)
     }
-}
-
-private fun formatKg(kg: Double): String {
-    val tenths = kotlin.math.round(kotlin.math.abs(kg) * 10).toLong()
-    val sign = if (kg < 0 && tenths > 0) "-" else ""
-    return "$sign${tenths / 10}.${tenths % 10}"
 }

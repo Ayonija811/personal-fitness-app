@@ -1,5 +1,7 @@
 package com.ayonija.fitness.feature.onboarding
 
+import com.ayonija.fitness.feature.settings.domain.UnitSystem
+import com.ayonija.fitness.feature.settings.domain.Units
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,9 +77,9 @@ fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit, onCancel: (
                     Gender.entries.forEach { g -> OptionRow(g.label, state.gender == g) { onEvent(SetupEvent.GenderChanged(g)) } }
                     Text("Used only to estimate your daily calorie needs.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FitTextField(state.ageText, { onEvent(SetupEvent.AgeChanged(it)) }, "Age (13 or older)", "🎂")
-                    FitTextField(state.heightText, { onEvent(SetupEvent.HeightChanged(it)) }, "Height (cm)", "📏")
-                    FitTextField(state.weightText, { onEvent(SetupEvent.WeightChanged(it)) }, "Current weight (kg)", "⚖️")
-                    FitTextField(state.targetWeightText, { onEvent(SetupEvent.TargetWeightChanged(it)) }, "Target weight (kg)", "🎯")
+                    FitTextField(state.heightText, { onEvent(SetupEvent.HeightChanged(it)) }, if (state.units == UnitSystem.METRIC) "Height (cm)" else "Height (ft'in, e.g. 5'7)", "📏")
+                    FitTextField(state.weightText, { onEvent(SetupEvent.WeightChanged(it)) }, "Current weight (${Units.weightUnit(state.units)})", "⚖️")
+                    FitTextField(state.targetWeightText, { onEvent(SetupEvent.TargetWeightChanged(it)) }, "Target weight (${Units.weightUnit(state.units)})", "🎯")
                     Text("How active are you?", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = Spacing.md))
                     ActivityLevel.entries.forEach { a -> OptionRow(a.label, state.activity == a) { onEvent(SetupEvent.ActivityChanged(a)) } }
                     if (!state.editing) Text("You can change all of this later.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
