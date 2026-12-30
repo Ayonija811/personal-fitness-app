@@ -5,7 +5,10 @@ CREATE TABLE AccountRow (
     name TEXT NOT NULL,
     passwordHash TEXT NOT NULL,
     salt TEXT NOT NULL,
-    iterations INTEGER NOT NULL
+    iterations INTEGER NOT NULL,
+    -- Hash of the one-time recovery code (null for accounts made before recovery codes existed).
+    recoveryHash TEXT,
+    recoverySalt TEXT
 );
 
 -- Which account is signed in (at most one row).
@@ -25,6 +28,12 @@ SELECT * FROM AccountRow WHERE id = ?;
 
 insertAccount:
 INSERT INTO AccountRow(email, name, passwordHash, salt, iterations) VALUES (?, ?, ?, ?, ?);
+
+updatePassword:
+UPDATE AccountRow SET passwordHash = ?, salt = ?, iterations = ? WHERE id = ?;
+
+setRecovery:
+UPDATE AccountRow SET recoveryHash = ?, recoverySalt = ? WHERE id = ?;
 
 lastInsertId:
 SELECT last_insert_rowid();

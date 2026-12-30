@@ -1,5 +1,9 @@
 package com.ayonija.fitness.di
 
+import com.ayonija.fitness.feature.auth.RecoveryCodeViewModel
+import com.ayonija.fitness.feature.auth.ResetPasswordViewModel
+import com.ayonija.fitness.feature.auth.domain.CreateRecoveryCodeUseCase
+import com.ayonija.fitness.feature.auth.domain.ResetPasswordUseCase
 import com.ayonija.fitness.feature.home.HomeViewModel
 import com.ayonija.fitness.feature.hydration.HydrationViewModel
 import app.cash.sqldelight.db.SqlDriver
@@ -125,6 +129,10 @@ val appModule = module {
     factory { SignUpUseCase(get()) }
     single { LoginUseCase(get()) }
     factory { LogoutUseCase(get()) }
+    single { ResetPasswordUseCase(get()) }
+    single { CreateRecoveryCodeUseCase(get()) }
+    viewModel { ResetPasswordViewModel(get()) }
+    viewModel { RecoveryCodeViewModel(get()) }
     factory { ObserveAccountUseCase(get()) }
     viewModel { AuthViewModel(get(), get()) }
     viewModel { AccountViewModel(get()) }

@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
-private class FakeAuth : AuthRepository {
+internal class FakeAuth : AuthRepository {
     val creds = mutableMapOf<String, StoredCredentials>()
     private val session = MutableStateFlow<Long?>(null)
     private var nextId = 1L
@@ -40,6 +40,14 @@ private class FakeAuth : AuthRepository {
     }
     override suspend fun credentialsFor(email: String) = creds[email]
     override suspend fun setSession(accountId: Long?) { session.value = accountId }
+    override suspend fun updatePassword(accountId: Long, passwordHash: String, salt: String, iterations: Int) {
+        val e = creds.entries.first { it.value.account.id == accountId }
+        creds[e.key] = e.value.copy(passwordHash = passwordHash, salt = salt, iterations = iterations)
+    }
+    override suspend fun saveRecovery(accountId: Long, recoveryHash: String, recoverySalt: String) {
+        val e = creds.entries.first { it.value.account.id == accountId }
+        creds[e.key] = e.value.copy(recoveryHash = recoveryHash, recoverySalt = recoverySalt)
+    }
 }
 
 class AuthTest {

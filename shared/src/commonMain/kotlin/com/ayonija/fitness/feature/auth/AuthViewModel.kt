@@ -19,6 +19,8 @@ data class AuthUiState(
     val errors: List<String> = emptyList(),
     val busy: Boolean = false,
     val done: Boolean = false,
+    /** Set right after sign-up: shown once before the user continues. */
+    val recoveryCode: String? = null,
 )
 
 sealed interface AuthEvent {
@@ -27,6 +29,7 @@ sealed interface AuthEvent {
     data class Password(val text: String) : AuthEvent
     data class Confirm(val text: String) : AuthEvent
     data object Submit : AuthEvent
+    data object RecoverySaved : AuthEvent
 }
 
 /** One instance per screen mode (sign up or sign in), see the `key` used by the screen. */
@@ -44,6 +47,7 @@ class AuthViewModel(
             is AuthEvent.Password -> _state.update { it.copy(password = event.text.take(64), errors = emptyList()) }
             is AuthEvent.Confirm -> _state.update { it.copy(confirm = event.text.take(64), errors = emptyList()) }
             AuthEvent.Submit -> submit(isSignUp)
+            AuthEvent.RecoverySaved -> _state.update { it.copy(recoveryCode = null, done = true) }
         }
     }
 
@@ -55,7 +59,7 @@ class AuthViewModel(
             val result = if (isSignUp) signUp(s.name, s.email, s.password, s.confirm) else login(s.email, s.password)
             _state.update {
                 when (result) {
-                    is AuthResult.Success -> it.copy(busy = false, done = true, password = "", confirm = "")
+                    is AuthResult.Success -> it.copy(busy = false, done = result.recoveryCode == null, recoveryCode = result.recoveryCode, password = "", confirm = "")
                     is AuthResult.Invalid -> it.copy(busy = false, errors = result.errors)
                 }
             }

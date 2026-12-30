@@ -86,6 +86,7 @@ fun ProfileScreen(
     onEditProfile: () -> Unit,
     onOpenNutritionGoals: () -> Unit,
     onOpenWorkoutPlan: () -> Unit,
+    onOpenRecovery: () -> Unit = {},
     viewModel: AccountViewModel = koinViewModel(),
 ) {
     val account by viewModel.account.collectAsStateWithLifecycle()
@@ -103,6 +104,7 @@ fun ProfileScreen(
             NavRow("✏️", "Edit Profile & Goals", onEditProfile)
             NavRow("🥦", "Nutrition Goals", onOpenNutritionGoals)
             NavRow("🏋️", "Workout Plan", onOpenWorkoutPlan)
+            NavRow("🔑", "Recovery code", onOpenRecovery)
             NavRow("⚙️", "App Preferences", onOpenSettings)
         }
         OutlineButton("Logout", onLogout)

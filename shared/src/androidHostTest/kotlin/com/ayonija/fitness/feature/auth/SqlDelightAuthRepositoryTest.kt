@@ -6,6 +6,8 @@ import com.ayonija.fitness.feature.auth.data.SqlDelightAuthRepository
 import com.ayonija.fitness.feature.auth.domain.AuthResult
 import com.ayonija.fitness.feature.auth.domain.LoginUseCase
 import com.ayonija.fitness.feature.auth.domain.LogoutUseCase
+import com.ayonija.fitness.feature.auth.domain.RecoveryResult
+import com.ayonija.fitness.feature.auth.domain.ResetPasswordUseCase
 import com.ayonija.fitness.feature.auth.domain.SignUpUseCase
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,6 +23,19 @@ class SqlDelightAuthRepositoryTest {
         val driver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY)
         FitMateDatabase.Schema.create(driver)
         return SqlDelightAuthRepository(FitMateDatabase(driver))
+    }
+
+    @Test
+    fun forgottenPasswordCanBeResetWithTheRecoveryCodeInTheRealDatabase() = runTest {
+        val r = repo()
+        val code = assertIs<AuthResult.Success>(SignUpUseCase(r)("Asha", "asha@example.com", "abcd1234", "abcd1234")).recoveryCode!!
+        LogoutUseCase(r)()
+        val reset = assertIs<RecoveryResult.Success>(ResetPasswordUseCase(r)("asha@example.com", code, "newpass99", "newpass99"))
+        val login = LoginUseCase(r)
+        assertIs<AuthResult.Invalid>(login("asha@example.com", "abcd1234"))
+        assertIs<AuthResult.Success>(login("asha@example.com", "newpass99"))
+        assertIs<RecoveryResult.Invalid>(ResetPasswordUseCase(r)("asha@example.com", code, "other1234", "other1234")) // old code used up
+        assertIs<RecoveryResult.Success>(ResetPasswordUseCase(r)("asha@example.com", reset.newCode, "other1234", "other1234"))
     }
 
     @Test

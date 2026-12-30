@@ -5,7 +5,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
 sealed interface AuthResult {
-    data class Success(val account: Account) : AuthResult
+    /** [recoveryCode] is set only by sign-up: it is shown once and never stored in plain text. */
+    data class Success(val account: Account, val recoveryCode: String? = null) : AuthResult
     data class Invalid(val errors: List<String>) : AuthResult
 }
 
@@ -22,8 +23,9 @@ class SignUpUseCase(
         val hash = PasswordHasher.hash(password, salt)
         val account = repository.create(name.trim(), AuthValidator.normalizeEmail(email), hash, salt.toHex(), PasswordHasher.DEFAULT_ITERATIONS)
             ?: return AuthResult.Invalid(listOf("An account with this email already exists. Please sign in."))
+        val recoveryCode = repository.issueRecoveryCode(account.id, randomBytes)
         repository.setSession(account.id)
-        return AuthResult.Success(account)
+        return AuthResult.Success(account, recoveryCode)
     }
 }
 

@@ -40,8 +40,16 @@ class SqlDelightAuthRepository(database: FitMateDatabase) : AuthRepository {
 
     override suspend fun credentialsFor(email: String): StoredCredentials? = withContext(Dispatchers.Default) {
         queries.selectByEmail(email).executeAsOneOrNull()?.let {
-            StoredCredentials(Account(it.id, it.name, it.email), it.passwordHash, it.salt, it.iterations.toInt())
+            StoredCredentials(Account(it.id, it.name, it.email), it.passwordHash, it.salt, it.iterations.toInt(), it.recoveryHash, it.recoverySalt)
         }
+    }
+
+    override suspend fun updatePassword(accountId: Long, passwordHash: String, salt: String, iterations: Int) {
+        withContext(Dispatchers.Default) { queries.updatePassword(passwordHash, salt, iterations.toLong(), accountId) }
+    }
+
+    override suspend fun saveRecovery(accountId: Long, recoveryHash: String, recoverySalt: String) {
+        withContext(Dispatchers.Default) { queries.setRecovery(recoveryHash, recoverySalt, accountId) }
     }
 
     override suspend fun setSession(accountId: Long?) {
