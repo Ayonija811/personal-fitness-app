@@ -30,6 +30,7 @@ import com.ayonija.fitness.core.designsystem.components.FitTextField
 import com.ayonija.fitness.core.designsystem.components.OutlineButton
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.feature.profile.domain.ActivityLevel
+import com.ayonija.fitness.feature.profile.domain.AllergyParser
 import com.ayonija.fitness.feature.profile.domain.Diet
 import com.ayonija.fitness.feature.profile.domain.Equipment
 import com.ayonija.fitness.feature.profile.domain.Experience
@@ -84,6 +85,7 @@ fun SetupContent(state: SetupUiState, onEvent: (SetupEvent) -> Unit, onCancel: (
                 2 -> {
                     Diet.entries.forEach { d -> OptionRow(d.label, state.diet == d) { onEvent(SetupEvent.DietChanged(d)) } }
                     FitTextField(state.allergies, { onEvent(SetupEvent.AllergiesChanged(it)) }, "Allergies / foods to avoid (optional)", "⚠️", Modifier.padding(top = Spacing.md))
+                    AllergyFeedback(state.allergies)
                 }
                 else -> {
                     Text("Available equipment", style = MaterialTheme.typography.titleMedium)
@@ -129,5 +131,20 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
     ) {
         Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (selected) Text("✓", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.titleMedium)
+    }
+}
+
+/** Tells the user which allergies the app understood and which it cannot filter. */
+@Composable
+private fun AllergyFeedback(text: String) {
+    val parsed = AllergyParser.parse(text)
+    if (parsed.recognised.isNotEmpty()) {
+        Text("We will hide foods and recipes with: ${parsed.recognised.joinToString { it.label }}", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary)
+    }
+    if (parsed.unrecognised.isNotEmpty()) {
+        Text(
+            "Not recognised, so not filtered: ${parsed.unrecognised.joinToString()}. Please check ingredients yourself.",
+            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

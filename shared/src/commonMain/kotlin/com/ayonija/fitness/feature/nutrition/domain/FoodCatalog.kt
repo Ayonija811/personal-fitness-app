@@ -1,5 +1,6 @@
 package com.ayonija.fitness.feature.nutrition.domain
 
+import com.ayonija.fitness.feature.profile.domain.Allergen
 import com.ayonija.fitness.feature.profile.domain.Diet
 import com.ayonija.fitness.feature.profile.domain.FoodType
 import com.ayonija.fitness.feature.profile.domain.allows
@@ -25,10 +26,32 @@ object FoodCatalog {
         "fish_curry" to FoodType.NON_VEG,
     )
 
+    /** Typical home-style ingredients. Foods not listed contain none of the tracked allergens. */
+    private val allergenMap: Map<String, Set<Allergen>> = mapOf(
+        "roti" to setOf(Allergen.GLUTEN),
+        "khichdi" to setOf(Allergen.DAIRY),
+        "paneer_bhurji" to setOf(Allergen.DAIRY),
+        "paneer_paratha" to setOf(Allergen.DAIRY, Allergen.GLUTEN),
+        "palak_paneer" to setOf(Allergen.DAIRY),
+        "poha" to setOf(Allergen.PEANUT),
+        "upma" to setOf(Allergen.TREE_NUT),
+        "boiled_egg" to setOf(Allergen.EGG),
+        "egg_bhurji" to setOf(Allergen.EGG),
+        "fish_curry" to setOf(Allergen.FISH),
+        "tofu" to setOf(Allergen.SOY),
+        "curd" to setOf(Allergen.DAIRY),
+        "buttermilk" to setOf(Allergen.DAIRY),
+        "milk" to setOf(Allergen.DAIRY),
+        "tea" to setOf(Allergen.DAIRY),
+        "almonds" to setOf(Allergen.TREE_NUT),
+    )
+
+    private fun allergensOf(id: String): Set<Allergen> = allergenMap[id] ?: emptySet()
+
     private fun typeOf(id: String): FoodType = nonVegan[id] ?: FoodType.VEGAN
 
     private fun f(id: String, name: String, emoji: String, serving: String, kcal: Double, p: Double, c: Double, fat: Double, fibre: Double) =
-        FoodItem(id, name, emoji, serving, kcal, p, c, fat, fibre, typeOf(id))
+        FoodItem(id, name, emoji, serving, kcal, p, c, fat, fibre, typeOf(id), allergensOf(id))
 
     val all: List<FoodItem> = listOf(
         f("roti", "Roti (wheat)", "🫓", "1 medium", 110.0, 3.5, 20.0, 2.0, 2.5),
@@ -67,14 +90,15 @@ object FoodCatalog {
     )
 
     /** Foods a person on [diet] can eat. */
-    fun forDiet(diet: Diet): List<FoodItem> = all.filter { diet.allows(it.type) }
+    fun forDiet(diet: Diet, avoid: Set<Allergen> = emptySet()): List<FoodItem> =
+        all.filter { diet.allows(it.type) && it.allergens.none { a -> a in avoid } }
 
     fun byId(id: String): FoodItem? = all.firstOrNull { it.id == id }
 
     /** Case-insensitive match on the name; blank query returns everything. */
-    fun search(query: String, diet: Diet = Diet.NON_VEGETARIAN): List<FoodItem> {
+    fun search(query: String, diet: Diet = Diet.NON_VEGETARIAN, avoid: Set<Allergen> = emptySet()): List<FoodItem> {
         val q = query.trim()
-        val pool = forDiet(diet)
+        val pool = forDiet(diet, avoid)
         return if (q.isEmpty()) pool else pool.filter { it.name.contains(q, ignoreCase = true) }
     }
 }

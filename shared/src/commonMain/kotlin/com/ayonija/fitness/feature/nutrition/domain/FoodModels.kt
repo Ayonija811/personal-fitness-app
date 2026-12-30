@@ -1,5 +1,6 @@
 package com.ayonija.fitness.feature.nutrition.domain
 
+import com.ayonija.fitness.feature.profile.domain.Allergen
 import com.ayonija.fitness.feature.profile.domain.FoodType
 
 enum class MealType(val label: String) {
@@ -31,6 +32,7 @@ data class FoodItem(
     val fatG: Double,
     val fibreG: Double,
     val type: FoodType = FoodType.VEGAN,
+    val allergens: Set<Allergen> = emptySet(),
 )
 
 data class NutritionTotals(
