@@ -2,6 +2,8 @@ package com.ayonija.fitness.feature.progress.domain
 
 import com.ayonija.fitness.feature.profile.domain.ProfileRepository
 import com.ayonija.fitness.feature.profile.domain.ProfileValidator
+import com.ayonija.fitness.feature.settings.domain.UnitSystem
+import com.ayonija.fitness.feature.settings.domain.Units
 import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -30,11 +32,12 @@ class LogWeightUseCase(
     private val nowMillis: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) {
-    suspend operator fun invoke(kg: Double?): LogWeightResult {
+    /** [kg] is always kilograms; [units] only decides how an error message is worded. */
+    suspend operator fun invoke(kg: Double?, units: UnitSystem = UnitSystem.METRIC): LogWeightResult {
         val min = ProfileValidator.MIN_WEIGHT_KG
         val max = ProfileValidator.MAX_WEIGHT_KG
         if (kg == null || kg.isNaN() || kg < min || kg > max) {
-            return LogWeightResult.Invalid("Weight must be between ${min.toInt()} and ${max.toInt()} kg")
+            return LogWeightResult.Invalid("Weight must be between ${Units.formatNumber(Units.kgToDisplay(min, units)).removeSuffix(".0")} and ${Units.formatWeight(max, units).replace(Regex("""\.0(?= )"""), "")}")
         }
         val rounded = kotlin.math.round(kg * 10) / 10.0
         repository.save(WeightEntry(today(nowMillis(), zone()), rounded))

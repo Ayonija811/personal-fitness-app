@@ -13,6 +13,9 @@ import com.ayonija.fitness.feature.profile.domain.ProfileValidator
 import com.ayonija.fitness.feature.profile.domain.SaveProfileResult
 import com.ayonija.fitness.feature.profile.domain.SaveProfileUseCase
 import com.ayonija.fitness.feature.profile.domain.UserProfile
+import com.ayonija.fitness.feature.settings.domain.SettingsRepository
+import com.ayonija.fitness.feature.settings.domain.UnitSystem
+import com.ayonija.fitness.feature.settings.domain.Units
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,6 +40,8 @@ data class SetupUiState(
     val errors: List<String> = emptyList(),
     val saved: Boolean = false,
     val editing: Boolean = false,
+    /** Unit system the height/weight texts are written in. Saved values are always kg and cm. */
+    val units: UnitSystem = UnitSystem.METRIC,
 ) {
     val isLastStep: Boolean get() = step == LAST_STEP
 
@@ -67,15 +72,25 @@ sealed interface SetupEvent {
 class SetupViewModel(
     private val saveProfile: SaveProfileUseCase,
     private val observeProfile: ObserveProfileUseCase,
+    private val settings: SettingsRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(SetupUiState())
     val state: StateFlow<SetupUiState> = _state.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val units = settings.settings.first().units
+            _state.update { if (it.heightText.isEmpty() && it.weightText.isEmpty()) it.copy(units = units) else it }
+        }
+    }
 
     /** Edit mode: starts from a clean state, then fills in the saved profile. */
     fun beginEdit() {
         _state.value = SetupUiState(editing = true)
         viewModelScope.launch {
-            observeProfile().first()?.let { profile -> _state.update { profile.toSetupState().copy(editing = true) } }
+            val units = settings.settings.first().units
+            _state.update { it.copy(units = units) }
+            observeProfile().first()?.let { profile -> _state.update { profile.toSetupState(units).copy(editing = true) } }
         }
     }
 
@@ -85,7 +100,7 @@ class SetupViewModel(
             is SetupEvent.ExperienceChanged -> _state.update { it.copy(experience = event.experience) }
             is SetupEvent.GenderChanged -> _state.update { it.copy(gender = event.gender, errors = emptyList()) }
             is SetupEvent.AgeChanged -> _state.update { it.copy(ageText = event.text.filter(Char::isDigit).take(3), errors = emptyList()) }
-            is SetupEvent.HeightChanged -> _state.update { it.copy(heightText = event.text.filter(Char::isDigit).take(3), errors = emptyList()) }
+            is SetupEvent.HeightChanged -> _state.update { it.copy(heightText = heightInput(event.text, it.units), errors = emptyList()) }
             is SetupEvent.WeightChanged -> _state.update { it.copy(weightText = decimal(event.text), errors = emptyList()) }
             is SetupEvent.TargetWeightChanged -> _state.update { it.copy(targetWeightText = decimal(event.text), errors = emptyList()) }
             is SetupEvent.ActivityChanged -> _state.update { it.copy(activity = event.activity) }
@@ -101,7 +116,12 @@ class SetupViewModel(
     private fun next() {
         val s = _state.value
         if (s.step == 1) {
-            val errors = ProfileValidator.validateBody(s.ageText.toIntOrNull(), s.heightText.toIntOrNull(), s.weightText.toDoubleOrNull(), s.targetWeightText.toDoubleOrNull()) +
+            val errors = ProfileValidator.validateBody(
+                s.ageText.toIntOrNull(), Units.parseHeightCm(s.heightText, s.units),
+                s.weightText.toDoubleOrNull()?.let { Units.displayToKg(it, s.units) },
+                s.targetWeightText.toDoubleOrNull()?.let { Units.displayToKg(it, s.units) },
+                s.units,
+            ) +
                 ProfileValidator.validateGoalForAge(s.goal, s.ageText.toIntOrNull())
             if (errors.isNotEmpty()) {
                 _state.update { it.copy(errors = errors) }
@@ -125,6 +145,11 @@ class SetupViewModel(
         }
     }
 
+    /** Metric: digits only. Imperial: also allows the characters used in 5'7, 5 7, 5ft 7in. */
+    private fun heightInput(text: String, units: UnitSystem): String =
+        if (units == UnitSystem.METRIC) text.filter(Char::isDigit).take(3)
+        else text.filter { it.isDigit() || it in "' .\"ftin" }.take(9)
+
     /** Keeps digits and at most one decimal point, e.g. "72.5". */
     private fun decimal(text: String): String {
         val cleaned = text.filter { it.isDigit() || it == '.' }
@@ -142,9 +167,9 @@ internal fun SetupUiState.toProfile(): UserProfile? {
     return UserProfile(
         age = ageText.toIntOrNull() ?: 0,
         gender = gender,
-        heightCm = heightText.toIntOrNull() ?: 0,
-        weightKg = weightText.toDoubleOrNull() ?: 0.0,
-        targetWeightKg = targetWeightText.toDoubleOrNull() ?: 0.0,
+        heightCm = Units.parseHeightCm(heightText, units) ?: 0,
+        weightKg = weightText.toDoubleOrNull()?.let { Units.displayToKg(it, units) } ?: 0.0,
+        targetWeightKg = targetWeightText.toDoubleOrNull()?.let { Units.displayToKg(it, units) } ?: 0.0,
         goal = goal,
         activityLevel = activity,
         experience = experience,
@@ -155,19 +180,18 @@ internal fun SetupUiState.toProfile(): UserProfile? {
     )
 }
 
-internal fun UserProfile.toSetupState(): SetupUiState = SetupUiState(
+internal fun UserProfile.toSetupState(units: UnitSystem = UnitSystem.METRIC): SetupUiState = SetupUiState(
+    units = units,
     goal = goal,
     experience = experience,
     gender = gender,
     ageText = age.toString(),
-    heightText = heightCm.toString(),
-    weightText = weightKg.asText(),
-    targetWeightText = targetWeightKg.asText(),
+    heightText = Units.heightInputText(heightCm, units),
+    weightText = Units.weightInputText(weightKg, units),
+    targetWeightText = Units.weightInputText(targetWeightKg, units),
     activity = activityLevel,
     diet = diet,
     allergies = allergies,
     equipment = equipment,
     workoutDays = workoutDays,
 )
-
-private fun Double.asText(): String = if (this % 1.0 == 0.0) toInt().toString() else toString()

@@ -111,14 +111,14 @@ val appModule = module {
     factory { ObserveHistoryUseCase(get(), get()) }
     viewModel { AttendanceViewModel(get(), get(), get()) }
     viewModel { LogActivityViewModel(get()) }
-    viewModel { ProgressViewModel(get(), get()) }
+    viewModel { ProgressViewModel(get(), get(), get()) }
     single<WeightRepository> { SqlDelightWeightRepository(get()) }
     factory { LogWeightUseCase(get(), get()) }
     factory { ObserveWeightSummaryUseCase(get(), get()) }
-    viewModel { LogWeightViewModel(get()) }
+    viewModel { LogWeightViewModel(get(), get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
-    viewModel { SetupViewModel(get(), get()) }
+    viewModel { SetupViewModel(get(), get(), get()) }
     single<AuthRepository> { SqlDelightAuthRepository(get()) }
     factory { SignUpUseCase(get()) }
     single { LoginUseCase(get()) }
