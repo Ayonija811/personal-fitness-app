@@ -20,7 +20,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ayonija.fitness.core.designsystem.Spacing
 import com.ayonija.fitness.feature.settings.domain.AppSettings
 import com.ayonija.fitness.feature.settings.domain.ThemeMode
+import com.ayonija.fitness.feature.settings.domain.UnitSystem
 import org.koin.compose.viewmodel.koinViewModel
 import com.ayonija.fitness.core.designsystem.components.FilterChipRow
 import com.ayonija.fitness.core.designsystem.components.FitCard
@@ -42,15 +42,14 @@ import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 @Composable
 fun SettingsScreen(onBack: () -> Unit, viewModel: SettingsViewModel = koinViewModel()) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
-    var units by remember { mutableIntStateOf(0) }
     var tips by remember { mutableStateOf(true) }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         ScreenHeader("Settings", onBack = onBack)
         Text("Appearance", style = MaterialTheme.typography.titleMedium)
         FilterChipRow(ThemeMode.entries.map { it.label }, settings.themeMode.ordinal, { viewModel.onEvent(SettingsEvent.Theme(ThemeMode.entries[it])) })
         Text("Health Units", style = MaterialTheme.typography.titleMedium)
-        FilterChipRow(listOf("Metric (kg, cm)", "Imperial (lb, in)"), units, { units = it })
-        if (units == 1) Text("Imperial display is coming later. Values stay in kg and cm for now.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        FilterChipRow(UnitSystem.entries.map { it.label }, settings.units.ordinal, { viewModel.onEvent(SettingsEvent.Units(UnitSystem.entries[it])) })
+        Text("Your data is stored in kg and cm. This only changes how weight and height are shown and typed.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Notifications", style = MaterialTheme.typography.titleMedium)
         FitCard {
             SwitchRow("Water reminders", settings.waterReminders) { viewModel.onEvent(SettingsEvent.WaterReminders(it)) }
