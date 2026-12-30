@@ -19,6 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ayonija.fitness.feature.auth.AuthEvent
+import com.ayonija.fitness.feature.auth.AuthViewModel
+import org.koin.compose.viewmodel.koinViewModel
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -97,12 +102,20 @@ fun OnboardingScreen(onFinish: () -> Unit) {
     }
 }
 
-/** Login / Create Account. UI only for now: there is no real auth in the local-first V1. */
+/** Login / Create Account. The account lives only on this device (no cloud sync yet). */
 @Composable
-fun AuthScreen(isSignUp: Boolean, onSubmit: () -> Unit, onSwitch: () -> Unit, onBack: () -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
+fun AuthScreen(
+    isSignUp: Boolean,
+    onSubmit: () -> Unit,
+    onSwitch: () -> Unit,
+    onBack: () -> Unit,
+    viewModel: AuthViewModel = koinViewModel(key = if (isSignUp) "auth-sign-up" else "auth-sign-in"),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.done) { if (state.done) onSubmit() }
+    val name = state.name
+    val email = state.email
+    val password = state.password
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Spacing.xl)) {
         ScreenHeader(title = "", onBack = onBack)
         Spacer(Modifier.height(Spacing.lg))
@@ -114,19 +127,22 @@ fun AuthScreen(isSignUp: Boolean, onSubmit: () -> Unit, onSwitch: () -> Unit, on
         )
         Spacer(Modifier.height(Spacing.xl))
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            if (isSignUp) FitTextField(name, { name = it }, "Full Name", "👤")
-            FitTextField(email, { email = it }, "Email Address", "✉️")
-            FitTextField(password, { password = it }, "Password", "🔒", isPassword = true)
+            if (isSignUp) FitTextField(name, { viewModel.onEvent(AuthEvent.Name(it), isSignUp) }, "Full Name", "👤")
+            FitTextField(email, { viewModel.onEvent(AuthEvent.Email(it), isSignUp) }, "Email Address", "✉️")
+            FitTextField(password, { viewModel.onEvent(AuthEvent.Password(it), isSignUp) }, "Password", "🔒", isPassword = true)
+            if (isSignUp) FitTextField(state.confirm, { viewModel.onEvent(AuthEvent.Confirm(it), isSignUp) }, "Confirm Password", "🔒", isPassword = true)
         }
         Spacer(Modifier.height(Spacing.xl))
-        PrimaryButton(if (isSignUp) "Sign Up" else "Sign In", onSubmit)
-        Spacer(Modifier.height(Spacing.lg))
-        Text("or", Modifier.fillMaxWidth(), textAlign = TextAlign.Center, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(Spacing.lg))
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            OutlineButton("Continue with Google", onSubmit)
-            OutlineButton("Continue with Apple", onSubmit)
+        state.errors.forEach {
+            Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(bottom = Spacing.xs))
         }
+        PrimaryButton(if (isSignUp) "Sign Up" else "Sign In", { viewModel.onEvent(AuthEvent.Submit, isSignUp) }, enabled = !state.busy)
+        Spacer(Modifier.height(Spacing.md))
+        Text(
+            if (isSignUp) "Your account and data stay on this phone. There is no cloud backup yet, so a lost phone means lost data."
+            else "Forgot your password? Password reset needs an online account service, which FitMate does not use yet.",
+            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Spacer(Modifier.height(Spacing.xl))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
             Text(

@@ -1,8 +1,11 @@
 package com.ayonija.fitness.core.designsystem
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import com.ayonija.fitness.feature.settings.domain.ThemeMode
 
 private val LightColors = lightColorScheme(
     primary = FitMateColors.Purple500,
@@ -19,11 +22,33 @@ private val LightColors = lightColorScheme(
     error = FitMateColors.Error,
 )
 
-/** App-wide theme. Light only for now; dark theme is a later addition. */
+private val DarkColors = darkColorScheme(
+    primary = FitMateColors.Purple300,
+    onPrimary = FitMateColors.DarkInk,
+    primaryContainer = FitMateColors.DarkContainer,
+    onPrimaryContainer = FitMateColors.Purple100,
+    background = FitMateColors.DarkBackground,
+    onBackground = FitMateColors.DarkText,
+    surface = FitMateColors.DarkSurface,
+    onSurface = FitMateColors.DarkText,
+    surfaceVariant = FitMateColors.DarkContainer,
+    onSurfaceVariant = FitMateColors.DarkTextSecondary,
+    outline = FitMateColors.DarkLine,
+    error = FitMateColors.ErrorLight,
+)
+
+/** True when the dark palette should be used for the saved choice (System follows the phone). */
 @Composable
-fun FitMateTheme(content: @Composable () -> Unit) {
+fun isDarkFor(mode: ThemeMode): Boolean = when (mode) {
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+}
+
+@Composable
+fun FitMateTheme(darkTheme: Boolean = false, content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = LightColors,
+        colorScheme = if (darkTheme) DarkColors else LightColors,
         typography = FitMateTypography,
         shapes = FitMateShapes,
         content = content,

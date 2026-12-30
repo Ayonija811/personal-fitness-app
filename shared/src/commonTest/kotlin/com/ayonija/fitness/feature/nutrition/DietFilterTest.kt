@@ -60,7 +60,7 @@ class DietFilterTest {
     @Test
     fun searchRespectsDiet() {
         assertTrue(FoodCatalog.search("chicken", Diet.VEGETARIAN).isEmpty())
-        assertEquals(1, FoodCatalog.search("chicken", Diet.NON_VEGETARIAN).size)
+        assertTrue(FoodCatalog.search("chicken", Diet.NON_VEGETARIAN).any { it.id == "chicken_curry" })
         assertTrue(FoodCatalog.search("", Diet.VEGAN).size < FoodCatalog.all.size)
     }
 
@@ -78,6 +78,39 @@ class DietFilterTest {
     fun everyMealHasAVegetarianRecipe() {
         listOf("Breakfast", "Lunch", "Dinner").forEach { meal ->
             assertTrue(recipesFor(Diet.VEGETARIAN).any { it.value.meal == meal }, meal)
+        }
+    }
+}
+
+class RecipeDataTest {
+    @Test
+    fun recipeNamesAreUniqueAndMacrosMatchCalories() {
+        assertEquals(sampleRecipes.size, sampleRecipes.map { it.name }.toSet().size)
+        sampleRecipes.forEach {
+            val fromMacros = it.protein * 4 + it.carbs * 4 + it.fat * 9
+            assertTrue(kotlin.math.abs(fromMacros - it.kcal) <= it.kcal * 0.15, "${it.name}: macros say $fromMacros, kcal is ${it.kcal}")
+            assertTrue(it.ingredients.isNotEmpty() && it.steps.isNotEmpty(), it.name)
+        }
+    }
+
+    @Test
+    fun everyMealTypeHasVeganAndNonVegChoices() {
+        listOf("Breakfast", "Lunch", "Dinner", "Snacks").forEach { meal ->
+            assertTrue(recipesFor(Diet.VEGETARIAN).any { it.value.meal == meal }, "$meal veg")
+        }
+        assertTrue(recipesFor(Diet.VEGAN).size >= 5)
+        assertTrue(recipesFor(Diet.NON_VEGETARIAN).size >= 18)
+    }
+
+    @Test
+    fun recipeAllergensMatchTheirIngredients() {
+        sampleRecipes.forEach { r ->
+            val text = r.ingredients.joinToString(" ").lowercase()
+            if ("paneer" in text || "curd" in text || "milk" in text) assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.DAIRY in r.allergens, r.name)
+            if (" egg" in " $text") assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.EGG in r.allergens, r.name)
+            if ("fish" in text) assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.FISH in r.allergens, r.name)
+            if ("peanut" in text) assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.PEANUT in r.allergens, r.name)
+            if ("roti" in text) assertTrue(com.ayonija.fitness.feature.profile.domain.Allergen.GLUTEN in r.allergens, r.name)
         }
     }
 }

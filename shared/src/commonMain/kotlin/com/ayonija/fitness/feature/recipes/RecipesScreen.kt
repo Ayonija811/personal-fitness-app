@@ -82,6 +82,45 @@ val sampleRecipes = listOf(
     Recipe("🐟", "Fish & Veggies", 25, 300, 30, 10, 14, "Dinner",
         listOf("150 g fish fillet", "Zucchini, beans, carrot", "1 tsp oil", "Lemon, turmeric, salt"),
         listOf("Marinate fish with turmeric, salt and lemon.", "Pan-sear 3-4 minutes per side.", "Saute the vegetables and serve together."), FoodType.NON_VEG, setOf(Allergen.FISH)),
+    Recipe("🥣", "Oats Banana Bowl", 10, 320, 12, 52, 8, "Breakfast",
+        listOf("1/2 cup oats", "1 cup milk", "1 banana, sliced", "1 tsp honey", "Cinnamon"),
+        listOf("Cook oats in milk for 4-5 minutes.", "Top with banana, honey and cinnamon."), FoodType.VEGETARIAN, setOf(Allergen.DAIRY, Allergen.GLUTEN)),
+    Recipe("🥞", "Besan Chilla with Curd", 15, 280, 14, 30, 11, "Breakfast",
+        listOf("1/2 cup besan", "Onion, tomato, green chilli", "Ajwain, salt", "1/2 cup curd"),
+        listOf("Mix besan with water and spices into a batter.", "Cook thin chillas on a hot pan.", "Serve with curd."), FoodType.VEGETARIAN, setOf(Allergen.DAIRY)),
+    Recipe("🥣", "Vegetable Poha", 15, 280, 6, 48, 7, "Breakfast",
+        listOf("1 cup thick poha", "Onion, peas, carrot", "1 tbsp peanuts", "Mustard seeds, curry leaves, turmeric", "Lemon"),
+        listOf("Rinse poha and let it soften.", "Temper mustard seeds, curry leaves and peanuts.", "Add vegetables and poha, cook 3 minutes, finish with lemon."), FoodType.VEGAN, setOf(Allergen.PEANUT)),
+    Recipe("🍘", "Idli Sambar", 20, 260, 10, 48, 3, "Breakfast",
+        listOf("3 idlis", "1 bowl sambar", "Coconut chutney (small)"),
+        listOf("Steam the idlis until soft.", "Serve hot with sambar and chutney.")),
+    Recipe("🍚", "Rajma Rice Bowl", 30, 450, 16, 78, 8, "Lunch",
+        listOf("1 bowl cooked rajma", "1 cup cooked rice", "Onion, tomato, spices", "Salad on the side"),
+        listOf("Cook onion-tomato masala and add boiled rajma.", "Simmer 10 minutes.", "Serve over rice with salad.")),
+    Recipe("🍲", "Dal Roti Plate", 25, 420, 17, 68, 8, "Lunch",
+        listOf("1 bowl dal", "2 whole wheat rotis", "Cucumber salad", "Lemon"),
+        listOf("Cook dal with a simple tadka.", "Make fresh rotis.", "Serve with salad."), FoodType.VEGAN, setOf(Allergen.GLUTEN)),
+    Recipe("🥗", "Chole Salad Bowl", 15, 340, 15, 48, 9, "Lunch",
+        listOf("1 cup boiled chickpeas", "Onion, tomato, cucumber", "Lemon, chaat masala", "Coriander"),
+        listOf("Toss chickpeas with chopped vegetables.", "Season with lemon and chaat masala.")),
+    Recipe("🍱", "Chicken Tikka Wrap", 25, 450, 32, 42, 17, "Lunch",
+        listOf("100 g chicken tikka", "1 whole wheat roti", "Onion, cucumber, mint chutney", "Curd for the marinade"),
+        listOf("Marinate chicken in curd and spices, then grill.", "Place on a roti with salad and chutney and roll."), FoodType.NON_VEG, setOf(Allergen.DAIRY, Allergen.GLUTEN)),
+    Recipe("🥘", "Tofu Stir Fry", 20, 290, 20, 14, 17, "Dinner",
+        listOf("150 g tofu cubes", "Capsicum, broccoli, carrot", "1 tsp soy sauce", "Garlic, 1 tsp oil"),
+        listOf("Sear tofu until golden.", "Stir-fry vegetables on high heat.", "Add tofu and soy sauce and toss."), FoodType.VEGAN, setOf(Allergen.SOY)),
+    Recipe("🥬", "Palak Paneer & Roti", 30, 480, 22, 40, 26, "Dinner",
+        listOf("100 g paneer", "2 cups spinach, blanched", "Onion, tomato, garlic", "2 rotis"),
+        listOf("Blend blanched spinach into a puree.", "Cook onion-tomato masala, add puree and paneer.", "Serve with rotis."), FoodType.VEGETARIAN, setOf(Allergen.DAIRY, Allergen.GLUTEN)),
+    Recipe("🍳", "Egg Fried Rice", 20, 420, 15, 60, 13, "Dinner",
+        listOf("1 cup cooked rice", "2 eggs", "Spring onion, carrot, beans", "1 tsp soy sauce, 1 tsp oil"),
+        listOf("Scramble the eggs and set aside.", "Stir-fry vegetables, add rice and sauce.", "Fold in the eggs."), FoodType.EGG, setOf(Allergen.EGG, Allergen.SOY)),
+    Recipe("🥗", "Sprouts Chaat", 10, 150, 9, 24, 2, "Snacks",
+        listOf("1 cup moong sprouts", "Onion, tomato, cucumber", "Lemon, chaat masala", "Coriander"),
+        listOf("Steam the sprouts lightly.", "Mix with chopped vegetables and seasoning.")),
+    Recipe("🥛", "Fruit & Nut Yogurt Bowl", 5, 220, 9, 28, 8, "Snacks",
+        listOf("3/4 cup curd", "1/2 apple, chopped", "5 almonds or walnuts, chopped", "1 tsp honey"),
+        listOf("Spoon curd into a bowl.", "Top with fruit, nuts and honey."), FoodType.VEGETARIAN, setOf(Allergen.DAIRY, Allergen.TREE_NUT)),
 )
 
 /** Recipes a person on [diet] can eat, keeping their position in [sampleRecipes] so navigation by index still works. */
@@ -93,7 +132,7 @@ fun RecipesScreen(onOpenRecipe: (Int) -> Unit, viewModel: RecipesViewModel = koi
     val state by viewModel.state.collectAsStateWithLifecycle()
     val diet = state.diet
     var filter by remember { mutableIntStateOf(0) }
-    val filters = listOf("All", "Breakfast", "Lunch", "Dinner", "♥ Favourites")
+    val filters = listOf("All", "Breakfast", "Lunch", "Dinner", "Snacks", "♥ Favourites")
     Column(Modifier.fillMaxSize().padding(horizontal = Spacing.lg)) {
         ScreenHeader("Healthy Recipes", trailing = "🔍")
         FilterChipRow(filters, filter, { filter = it })

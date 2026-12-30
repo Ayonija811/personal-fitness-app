@@ -4,5 +4,9 @@
 <dict>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>FitMate uses the camera to photograph your meal. Photos stay on your device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>FitMate reads a photo you choose to suggest foods. Photos stay on your device.</string>
 </dict>
 </plist>

@@ -56,6 +56,19 @@ import com.ayonija.fitness.feature.recipes.data.SqlDelightRecipeFavoritesReposit
 import com.ayonija.fitness.feature.recipes.domain.ObserveCaloriesLeftUseCase
 import com.ayonija.fitness.feature.recipes.domain.RecipeFavoritesRepository
 import com.ayonija.fitness.feature.recipes.domain.ToggleFavouriteUseCase
+import com.ayonija.fitness.feature.settings.AccountViewModel
+import com.ayonija.fitness.feature.settings.SettingsViewModel
+import com.ayonija.fitness.feature.settings.data.SqlDelightSettingsRepository
+import com.ayonija.fitness.feature.settings.domain.SettingsRepository
+import com.ayonija.fitness.feature.reminders.ReminderScheduler
+import com.ayonija.fitness.feature.reminders.createReminderScheduler
+import com.ayonija.fitness.feature.auth.AuthViewModel
+import com.ayonija.fitness.feature.auth.data.SqlDelightAuthRepository
+import com.ayonija.fitness.feature.auth.domain.AuthRepository
+import com.ayonija.fitness.feature.auth.domain.LoginUseCase
+import com.ayonija.fitness.feature.auth.domain.LogoutUseCase
+import com.ayonija.fitness.feature.auth.domain.ObserveAccountUseCase
+import com.ayonija.fitness.feature.auth.domain.SignUpUseCase
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
@@ -76,12 +89,15 @@ val appModule = module {
     factory { SearchFoodsUseCase() }
     factory { ObserveTodayDiaryUseCase(get()) }
     viewModel { NutritionViewModel(get(), get(), get()) }
-    viewModel { PhotoMealViewModel(get(), get(), get()) }
+    viewModel { PhotoMealViewModel(get(), get(), get(), get()) }
     viewModel { AddFoodViewModel(get(), get(), get()) }
     single<RecipeFavoritesRepository> { SqlDelightRecipeFavoritesRepository(get()) }
     factory { ToggleFavouriteUseCase(get()) }
     factory { ObserveCaloriesLeftUseCase(get(), get()) }
     viewModel { RecipesViewModel(get(), get(), get(), get()) }
+    single<ReminderScheduler> { createReminderScheduler() }
+    single<SettingsRepository> { SqlDelightSettingsRepository(get()) }
+    viewModel { SettingsViewModel(get()) }
     single<WeekRepository> { SqlDelightWeekRepository(get()) }
     factory { ObserveWeekUseCase(get(), get()) }
     factory { SaveWeekAdjustmentsUseCase(get()) }
@@ -103,7 +119,14 @@ val appModule = module {
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get(), get()) }
-    viewModel { AppStartViewModel(get()) }
+    single<AuthRepository> { SqlDelightAuthRepository(get()) }
+    factory { SignUpUseCase(get()) }
+    single { LoginUseCase(get()) }
+    factory { LogoutUseCase(get()) }
+    factory { ObserveAccountUseCase(get()) }
+    viewModel { AuthViewModel(get(), get()) }
+    viewModel { AccountViewModel(get()) }
+    viewModel { AppStartViewModel(get(), get()) }
     factory { AddWaterUseCase(get()) }
     factory { ObserveTodayWaterUseCase(get()) }
     viewModel { HydrationViewModel(get(), get()) }
