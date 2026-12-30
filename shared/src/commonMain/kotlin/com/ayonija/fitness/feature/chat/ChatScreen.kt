@@ -2,6 +2,8 @@ package com.ayonija.fitness.feature.chat
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,9 +22,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import com.ayonija.fitness.feature.chat.domain.AssistantEngine
+import com.ayonija.fitness.feature.chat.domain.AssistantFacts
+import com.ayonija.fitness.feature.history.domain.ObserveHistoryUseCase
+import com.ayonija.fitness.feature.hydration.domain.ObserveTodayWaterUseCase
+import com.ayonija.fitness.feature.hydration.domain.WaterRules
+import com.ayonija.fitness.feature.nutrition.domain.ObserveNutritionPlanUseCase
+import com.ayonija.fitness.feature.nutrition.domain.ObserveTodayDiaryUseCase
+import com.ayonija.fitness.feature.profile.domain.ObserveProfileUseCase
+import com.ayonija.fitness.feature.progress.domain.ObserveWeightSummaryUseCase
+import com.ayonija.fitness.feature.progress.domain.WeightRange
+import com.ayonija.fitness.feature.settings.domain.SettingsRepository
+import com.ayonija.fitness.feature.workout.domain.ObserveWeekUseCase
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import org.koin.compose.viewmodel.koinViewModel
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,25 +58,62 @@ import com.ayonija.fitness.core.designsystem.components.FitTextField
 import com.ayonija.fitness.core.designsystem.components.PrimaryButton
 import com.ayonija.fitness.core.designsystem.components.ScreenHeader
 
-private data class ChatMessage(val fromUser: Boolean, val text: String)
+data class ChatMessage(val fromUser: Boolean, val text: String)
 
-private val suggestions = listOf("Suggest a workout", "What should I eat?", "Hydration tips")
+private const val GREETING = "Hello! I'm your FitMate assistant. Ask me about your calories, workout, water, streak or weight."
 
-private const val PLACEHOLDER_REPLY =
-    "I'm not connected yet, so I can't give real answers. 🙂 Soon I'll help with your workout plan, meals and water goals using your profile."
-
-/** Chat UI only. There is no AI behind it yet; replies are a fixed placeholder, never made-up health advice. */
-@Composable
-fun ChatScreen(onBack: () -> Unit) {
-    val messages = remember { mutableStateListOf(ChatMessage(false, "Hello! I'm your FitMate assistant. Ask me about workouts, meals or hydration.")) }
-    var input by remember { mutableStateOf("") }
-    val listState = rememberLazyListState()
+/**
+ * Rule-based assistant. It reads your own data when you send a message and answers with [AssistantEngine];
+ * nothing is sent anywhere and nothing is made up.
+ */
+class ChatViewModel(
+    private val profile: ObserveProfileUseCase,
+    private val plan: ObserveNutritionPlanUseCase,
+    private val diary: ObserveTodayDiaryUseCase,
+    private val water: ObserveTodayWaterUseCase,
+    private val week: ObserveWeekUseCase,
+    private val history: ObserveHistoryUseCase,
+    private val weight: ObserveWeightSummaryUseCase,
+    private val settings: SettingsRepository,
+) : ViewModel() {
+    private val _messages = MutableStateFlow(listOf(ChatMessage(false, GREETING)))
+    val messages: StateFlow<List<ChatMessage>> = _messages.asStateFlow()
 
     fun send(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty()) return
-        messages.add(ChatMessage(true, trimmed))
-        messages.add(ChatMessage(false, PLACEHOLDER_REPLY))
+        _messages.update { it + ChatMessage(true, trimmed) }
+        viewModelScope.launch {
+            val reply = runCatching { AssistantEngine.reply(trimmed, facts()) }
+                .getOrElse { "Sorry, I couldn't read your data just now. Please try again." }
+            _messages.update { it + ChatMessage(false, reply) }
+        }
+    }
+
+    private suspend fun facts() = AssistantFacts(
+        profile = profile().first(),
+        targets = plan().first()?.active,
+        diary = diary().first(),
+        waterMl = water().first().sumOf { it.amountMl },
+        waterGoalMl = WaterRules.DEFAULT_GOAL_ML,
+        week = week().first(),
+        history = history().first(),
+        weight = weight(WeightRange.MONTH).first(),
+        units = settings.settings.first().units,
+    )
+}
+
+private val suggestions = AssistantEngine.SUGGESTIONS
+
+@Composable
+fun ChatScreen(onBack: () -> Unit, viewModel: ChatViewModel = koinViewModel()) {
+    val messages by viewModel.messages.collectAsStateWithLifecycle()
+    var input by remember { mutableStateOf("") }
+    val listState = rememberLazyListState()
+
+    fun send(text: String) {
+        if (text.isBlank()) return
+        viewModel.send(text)
         input = ""
     }
 
@@ -64,7 +124,7 @@ fun ChatScreen(onBack: () -> Unit) {
         LazyColumn(Modifier.weight(1f), state = listState, verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             items(messages) { Bubble(it) }
         }
-        Row(Modifier.padding(vertical = Spacing.sm), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        Row(Modifier.padding(vertical = Spacing.sm).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
             suggestions.forEach { s ->
                 Box(
                     Modifier.clip(PillShape).background(MaterialTheme.colorScheme.primaryContainer).clickable { send(s) }

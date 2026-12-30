@@ -25,6 +25,7 @@ import com.ayonija.fitness.feature.nutrition.domain.ObserveNutritionPlanUseCase
 import com.ayonija.fitness.feature.nutrition.domain.SaveNutritionGoalsUseCase
 import com.ayonija.fitness.feature.nutrition.domain.UseRecommendedGoalsUseCase
 import com.ayonija.fitness.feature.onboarding.AppStartViewModel
+import com.ayonija.fitness.feature.chat.ChatViewModel
 import com.ayonija.fitness.feature.onboarding.SetupViewModel
 import com.ayonija.fitness.feature.profile.data.SqlDelightProfileRepository
 import com.ayonija.fitness.feature.profile.domain.ObserveProfileUseCase
@@ -116,6 +117,7 @@ val appModule = module {
     factory { LogWeightUseCase(get(), get()) }
     factory { ObserveWeightSummaryUseCase(get(), get()) }
     viewModel { LogWeightViewModel(get(), get()) }
+    viewModel { ChatViewModel(get(), get(), get(), get(), get(), get(), get(), get()) }
     factory { SaveProfileUseCase(get()) }
     factory { ObserveProfileUseCase(get()) }
     viewModel { SetupViewModel(get(), get(), get()) }
