@@ -151,8 +151,9 @@ class AuthTest {
         val bad = login("asha@example.com", "wrongpass1")
         assertIs<AuthResult.Invalid>(bad)
         assertNull(repo.currentAccount.first())
-        // unknown email gives the very same message
-        assertEquals(bad.errors, (login("nobody@example.com", "abcd1234") as AuthResult.Invalid).errors)
+        // the account is only on this phone, so the messages say which part is wrong (see SignInMessagesTest)
+        assertEquals(listOf("Password is incorrect"), bad.errors)
+        assertEquals(listOf("No account with this email on this device."), (login("nobody@example.com", "abcd1234") as AuthResult.Invalid).errors)
     }
 
     @Test
