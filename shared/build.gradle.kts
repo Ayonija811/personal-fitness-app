@@ -13,6 +13,9 @@ sqldelight {
     databases {
         create("FitMateDatabase") {
             packageName.set("com.ayonija.fitness.db")
+            // Schema snapshots (1.db, 2.db, ...) live here; migrations are checked against them.
+            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
+            verifyMigrations.set(true)
         }
     }
 }
